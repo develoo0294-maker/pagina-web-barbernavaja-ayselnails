@@ -18,21 +18,32 @@ input,select{padding:9px;border:1.5px solid #bbb;border-radius:8px;font:inherit;
 td input:not([type=checkbox]){width:100%;min-width:90px}.ac{display:flex;gap:6px;white-space:nowrap}
 .e,#lm{color:#b3261e}#aviso{position:fixed;bottom:16px;left:16px;background:var(--carbon);color:#fff;padding:0 14px;border-radius:8px}#aviso:not(:empty){padding:10px 14px}
 .sellos{display:flex;gap:10px;margin:10px 0}.sello{width:44px;height:44px;border-radius:50%;border:2px dashed #888}.sello.on{background:var(--oro);border:2px solid var(--oro)}
+.ac a{display:inline-flex;align-items:center;justify-content:center}
+/* ===== Celular: tablas como tarjetas, pestañas con scroll, botones táctiles ===== */
 @media(max-width:700px){
- header{padding:12px;gap:10px;align-items:stretch}header>b{font-size:1rem}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}nav button,#salir{width:100%;min-height:44px;margin:0}
- main,#login{width:100%;margin:16px auto;padding:0 12px}#login{margin-top:48px}#vista>label{margin:0 0 12px}
- .sc{overflow:visible}table,tbody{display:block;width:100%}thead{display:none}tbody{display:grid;gap:12px}tr{display:grid;background:#fff;border:1px solid #e3dfdc;border-radius:12px;padding:8px 12px;box-shadow:0 2px 8px #1414140a}td{display:grid;grid-template-columns:minmax(88px,34%) minmax(0,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #eee;min-width:0;overflow-wrap:anywhere}td:last-child{border-bottom:0}td::before{content:attr(data-label);font-size:.78rem;font-weight:700;color:#625b58;text-transform:capitalize}td input:not([type=checkbox]),td select{width:100%;min-width:0;max-width:100%;font-size:.9rem;padding:8px}td input[type=checkbox]{justify-self:start;width:20px;height:20px}.ac{display:grid;grid-template-columns:1fr;white-space:normal}.ac button,.ac a{width:100%;min-height:42px;display:flex;align-items:center;justify-content:center}
- #aviso{left:12px;right:12px;bottom:12px;text-align:center;z-index:5}
+ header{position:sticky;top:0;z-index:5;padding:10px 12px}
+ nav{order:3;flex:none;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+ nav button{white-space:nowrap}
+ button,.ac a,input,select{min-height:44px}
+ input,select{font-size:16px}
+ main{margin:12px auto;padding:0 12px}#login{margin-top:32px}
+ .sc{overflow:visible}
+ table,thead,tbody,tr,td{display:block;width:100%}
+ thead{position:absolute;left:-9999px}
+ tr{background:#fff;border:1px solid #e3dfdc;border-radius:12px;margin-bottom:12px;padding:10px}
+ td{border:0;padding:6px 0;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center}
+ td::before{content:attr(data-label);font-weight:700;font-size:.8rem;color:#6E6263}
+ td.ac{display:flex;flex-wrap:wrap}td.ac::before{display:none}
+ td.ac>*{flex:1 1 40%;text-align:center}
+ td input[type=checkbox]{width:24px;height:24px;min-height:24px}
+ #aviso{left:12px;right:12px;bottom:12px;text-align:center}
 }
 </style></head><body>
 <div id="login"><h1>Admin</h1><form id="lf"><label>Correo <input id="em" type="email" autocomplete="username" required></label><label>Contraseña <input id="pw" type="password" autocomplete="current-password" required></label><button>Entrar</button><p id="lm" role="alert"></p></form></div>
 <div id="app" hidden><header><b>Navaja Brava y Aysel Nails</b><nav id="tabs"></nav><button id="salir">Salir</button></header><main id="vista"></main></div>
 <div id="aviso" role="status"></div>
 <script>
-const C=APP_CONFIG,N=C.negocio,$=id=>document.getElementById(id);
-const configurado=C.supabaseUrl.startsWith("https://")&&!C.supabaseUrl.includes("TU-PROYECTO")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("TU_CLAVE");
-if(!configurado){$("lf").hidden=true;$("lm").textContent="Configura la URL y la clave pública de Supabase en config.js para habilitar el panel.";}
-const sb=configurado?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
+const C=APP_CONFIG,N=C.negocio,sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey),$=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const aviso=t=>{$("aviso").textContent=t;setTimeout(()=>$("aviso").textContent="",3000)};
 const hoy=new Date().toLocaleDateString("en-CA"),tel=t=>{t=String(t).replace(/\D/g,"");return t.length===9?"51"+t:t};
@@ -65,7 +76,7 @@ function campo([n,tipo,op],v){
 async function crud(t){
  const cols=TABLAS[t],{data,error}=await sb.from(t).select("*").order("orden");
  if(error){$("vista").innerHTML=`<p class="e">${esc(error.message)}</p>`;return}
- $("vista").innerHTML=`<div class="sc"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th>Acciones</th></tr></thead><tbody>${data.map(r=>`<tr data-id="${r.id}">${cols.map(c=>`<td data-label="${c[0]}">${campo(c,r[c[0]])}</td>`).join("")}<td class="ac" data-label="Acciones"><button data-a="g">Guardar</button><button data-a="x" class="pe">Eliminar</button></td></tr>`).join("")}</tbody></table></div><p><button id="nuevo">+ Agregar</button></p>${t==="equipo"||t==="galeria"?"<p>Las imágenes van en la carpeta <b>assets/img</b> (formato webp). Escribe aquí su ruta, por ejemplo assets/img/foto1.webp</p>":""}`;
+ $("vista").innerHTML=`<div class="sc"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th></th></tr></thead><tbody>${data.map(r=>`<tr data-id="${r.id}">${cols.map(c=>`<td data-label="${c[0]}">${campo(c,r[c[0]])}</td>`).join("")}<td class="ac"><button data-a="g">Guardar</button><button data-a="x" class="pe">Eliminar</button></td></tr>`).join("")}</tbody></table></div><p><button id="nuevo">+ Agregar</button></p>${t==="equipo"||t==="galeria"?"<p>Las imágenes van en la carpeta <b>assets/img</b> (formato webp). Escribe aquí su ruta, por ejemplo assets/img/foto1.webp</p>":""}`;
  $("nuevo").onclick=async()=>{const {error}=await sb.from(t).insert(NUEVO[t]);error?aviso(error.message):crud(t)};
  $("vista").onclick=async e=>{
   const a=e.target.dataset.a,tr=e.target.closest("tr");if(!a||!tr)return;
@@ -80,7 +91,7 @@ function vCitas(){
   const {data,error}=await sb.from("citas").select("*").eq("fecha",$("fc").value).order("hora");
   $("lc").innerHTML=error?`<p class="e">${esc(error.message)}</p>`:!data.length?"<p>Sin citas este día.</p>":`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Estado</th><th></th></tr></thead><tbody>${data.map(r=>{
    const m=`Hola ${r.nombre}, te recordamos tu cita en ${N.nombre} el ${r.fecha.split("-").reverse().join("/")} a las ${r.hora} (${r.servicio}). Si necesitas cambiarla, responde este mensaje.`;
-   return `<tr data-id="${r.id}"><td data-label="Hora">${esc(r.hora)}</td><td data-label="Cliente"><span>${esc(r.nombre)}<br><small>${esc(r.telefono)}${r.mensaje?" · "+esc(r.mensaje):""}</small></span></td><td data-label="Servicio">${esc(r.servicio)}</td><td data-label="Estado">${esc(r.estado)}</td><td class="ac" data-label="Acciones"><button data-e="confirmada">Confirmar</button><button data-e="cancelada" class="pe">Cancelar</button><a href="https://wa.me/${tel(r.telefono)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Recordar</a></td></tr>`}).join("")}</tbody></table>`;
+   return `<tr data-id="${r.id}"><td data-label="Hora">${esc(r.hora)}</td><td data-label="Cliente"><div>${esc(r.nombre)}<br><small>${esc(r.telefono)}${r.mensaje?" · "+esc(r.mensaje):""}</small></div></td><td data-label="Servicio">${esc(r.servicio)}</td><td data-label="Estado">${esc(r.estado)}</td><td class="ac"><button data-e="confirmada">Confirmar</button><button data-e="cancelada" class="pe">Cancelar</button><a href="https://wa.me/${tel(r.telefono)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Recordar</a></td></tr>`}).join("")}</tbody></table>`;
  };
  $("fc").onchange=cargar;
  $("lc").onclick=async e=>{const s=e.target.dataset.e,tr=e.target.closest("tr");if(!s||!tr)return;const {error}=await sb.from("citas").update({estado:s}).eq("id",tr.dataset.id);error?aviso(error.message):cargar()};
@@ -88,16 +99,18 @@ function vCitas(){
 }
 function vFid(){
  $("vista").innerHTML=`<form id="bf"><label>Teléfono del cliente <input id="bt" inputmode="tel" required></label><button>Buscar</button></form><div id="cl"></div>`;
- $("bf").onsubmit=e=>{e.preventDefault();buscar($("bt").value.replace(/\D/g,""))};
+ $("bf").onsubmit=e=>{e.preventDefault();buscar($("bt").value.replace(/\D/g,"").slice(-9))};
 }
 async function buscar(t){
  const {data,error}=await sb.from("clientes").select("*").eq("telefono",t).maybeSingle(),M=C.sellosMeta||4;
  if(error){aviso(error.message);return}
  if(!data){$("cl").innerHTML=`<p>No existe. Registrar cliente nuevo:</p><form id="nf"><label>Nombre <input id="nn" required></label><label>Cumpleaños <input id="nc" type="date"></label><button>Registrar</button></form>`;
   $("nf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("clientes").insert({nombre:$("nn").value,telefono:t,cumpleanos:$("nc").value||null});error?aviso(error.message):buscar(t)};return}
+ const pf=data.user_id?null:(await sb.from("perfiles").select("user_id,nombre").eq("telefono",t).maybeSingle()).data;
  const pts=Array.from({length:M},(_,i)=>`<span class="sello${i<data.sellos?" on":""}"></span>`).join("");
- $("cl").innerHTML=`<h2>${esc(data.nombre)}</h2><p>Celular: ${esc(data.telefono)}${data.cumpleanos?" · Cumpleaños: "+data.cumpleanos.split("-").reverse().join("/"):""}</p><div class="sellos">${pts}</div><p>${data.sellos} de ${M} sellos${data.sellos>=M?" · Cartilla completa: entrega el premio y reinicia.":""}</p><button id="mas" ${data.sellos>=M?"disabled":""}>Registrar sello</button> <button id="cero" class="pe">Reiniciar cartilla</button>`;
+ $("cl").innerHTML=`<h2>${esc(data.nombre)}</h2><p>Celular: ${esc(data.telefono)}${data.cumpleanos?" · Cumpleaños: "+data.cumpleanos.split("-").reverse().join("/"):""}</p><div class="sellos">${pts}</div><p>${data.sellos} de ${M} sellos${data.sellos>=M?" · Cartilla completa: entrega el premio y reinicia.":""}</p><button id="mas" ${data.sellos>=M?"disabled":""}>Registrar sello</button> <button id="cero" class="pe">Reiniciar cartilla</button>${pf?` <button id="vinc">Vincular con la cuenta de ${esc(pf.nombre)}</button>`:data.user_id?" <small>Cuenta vinculada</small>":""}`;
  const set=async n=>{const {error}=await sb.from("clientes").update({sellos:n}).eq("id",data.id);error?aviso(error.message):buscar(t)};
  $("mas").onclick=()=>set(data.sellos+1);$("cero").onclick=()=>confirm("¿Reiniciar la cartilla?")&&set(0);
+ if(pf)$("vinc").onclick=async()=>{const {error}=await sb.from("clientes").update({user_id:pf.user_id}).eq("id",data.id);error?aviso(error.message):buscar(t)};
 }
 </script></body></html>

@@ -1,27 +1,28 @@
 # Navaja Brava & Aysel Nails
 
-Sitio web estático para el negocio. No requiere instalar dependencias ni compilar: GitHub Pages puede publicar directamente desde la raíz de `main`.
+Sitio web estático para reservas, catálogo de servicios y administración. Se publica desde la raíz del repositorio en Cloudflare Workers/Pages.
 
-## Configuración antes de publicar
+## Configuración de Supabase
 
-1. Crea un proyecto en Supabase y ejecuta [`supabase/schema.sql`](supabase/schema.sql) una sola vez desde **SQL Editor**. El archivo `schema.sql` de la raíz contiene la misma configuración para facilitar el acceso.
-2. Copia la URL del proyecto y su clave pública `anon` (o `publishable`) en [`config.js`](config.js). No uses la clave `service_role` en el sitio.
-3. En Supabase Authentication, crea el usuario del panel. Luego ejecuta el `INSERT` comentado al final del SQL con el correo de ese usuario para darle acceso de administrador.
-4. En la configuración de Authentication del proyecto, añade el dominio publicado a la lista de URL permitidas. Si usas inicio de sesión por enlace, configura también la URL de redirección.
-5. Reemplaza las fotos de ejemplo por imágenes reales si las tienes. Las rutas de imágenes del sitio deben ser relativas a la raíz del repositorio; el panel espera fotos adicionales en `assets/img/`.
+1. En SQL Editor, ejecuta `supabase/schema.sql` y después `supabase/02_cuentas_y_avisos.sql`.
+2. `config.js` contiene la URL y la clave pública (`publishable`) del proyecto. Esa clave puede estar en el navegador; nunca pongas una clave `service_role` o `secret` en ese archivo.
+3. En Supabase Authentication, crea el usuario administrador. Añade su UUID a `public.admins` desde SQL Editor para habilitar el panel `/admin.html`.
+4. Las cuentas de clientes usan un correo sintético derivado del celular. Desactiva la confirmación por correo en Authentication o los clientes no podrán completar el registro con ese correo ficticio.
+5. Configura los dominios publicados en Authentication → URL Configuration.
 
-La clave `anon` es pública y queda visible en el navegador. La seguridad de los datos depende de las políticas RLS del SQL; nunca publiques una clave `service_role`.
+## Avisos por WhatsApp con n8n (opcional)
 
-## Publicación en GitHub Pages
+Importa `n8n/avisos-whatsapp.json` en n8n. En el nodo `Config`, verifica la URL de Supabase y completa la clave `service_role`, el token de WhatsApp Cloud API y el Phone Number ID. Mantén esos secretos únicamente dentro de n8n. Crea y aprueba las plantillas `confirmacion_cita` y `recordatorio_cita` indicadas en `n8n/README.md`, y luego activa el flujo.
 
-Sube todos los archivos y carpetas del repositorio a la rama `main`. En **Settings → Pages**, selecciona **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`. El sitio quedará disponible en la URL que GitHub asigne. `index.html`, `config.js` y `assets/` deben permanecer en la raíz y conservar sus nombres.
+El flujo revisa cada 10 minutos las citas confirmadas y envía una confirmación y un recordatorio dentro de las 24 horas previas, una sola vez por cita.
 
-El archivo [`_headers`](_headers) aplica cabeceras en proveedores que lo admiten, como Cloudflare Pages; GitHub Pages no procesa ese archivo.
+## Archivos principales
 
-## Rutas principales
-
-- `index.html`: página pública, formulario de reservas y catálogo.
-- `admin.html`: panel privado de administración.
+- `index.html`: sitio público, formulario de citas y cuenta de cliente.
+- `admin.html`: panel para administrar citas, servicios, equipo, galería, testimonios y fidelidad.
 - `config.js`: datos del negocio y configuración pública de Supabase.
-- `supabase/schema.sql`: tablas, políticas de acceso y datos iniciales.
-- `assets/`: logos y favicon usados por la página.
+- `supabase/schema.sql`: tablas, políticas RLS, permisos y función de disponibilidad.
+- `supabase/02_cuentas_y_avisos.sql`: migración de cuentas de clientes y avisos.
+- `assets/`: logos y favicon.
+
+Las claves privadas no deben subirse a GitHub. Las imágenes añadidas por el administrador deben guardarse en `assets/img/` y referenciarse con una ruta relativa.

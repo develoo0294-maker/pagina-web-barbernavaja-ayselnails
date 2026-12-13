@@ -3,6 +3,7 @@
 window.APP_CONFIG = {
   supabaseUrl: "https://bwrsaunwurkgghjtqxqh.supabase.co",
   supabaseAnonKey: "sb_publishable_26i63TcaUBzMD0PC-kn6Jg_VVpKrl7Q",
+  cuentaDominio: "cuentas.navajabrava.pe", // dominio ficticio para las cuentas por celular; no se envían correos
   sellosMeta: 4,        // sellos para completar la cartilla
   cupoPorHora: 2,       // citas simultáneas por horario (cuántos profesionales atienden a la vez)
   negocio: {

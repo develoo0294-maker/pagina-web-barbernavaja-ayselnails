@@ -177,6 +177,14 @@ footer a:hover{color:var(--laton-claro)}
 .wa:hover{transform:scale(1.1)}
 .wa svg{width:30px;height:30px;fill:#fff}
 
+/* Cuenta del cliente */
+#cuenta{position:fixed;inset:0;background:rgba(10,10,12,.7);display:flex;align-items:center;justify-content:center;z-index:110;padding:16px}
+.cbox{background:#fff;border-radius:var(--radio);padding:26px;max-width:420px;width:100%;max-height:90vh;overflow:auto;position:relative}
+.cbox h2{font-size:1.6rem;margin-bottom:10px}.cbox h3{margin:0 0 6px}
+#cCerrar{position:absolute;top:8px;right:12px;border:0;background:none;font-size:1.8rem;cursor:pointer}
+.cbox form{border:0;padding:0;grid-template-columns:1fr}
+.cbox .tabs{display:flex;gap:8px;margin-bottom:14px}.cbox .tabs .btn{flex:1;border-color:var(--carbon);color:var(--carbon);background:#fff;padding:9px}
+.cbox .tabs .btn.on{background:var(--laton)}
 /* Animación al hacer scroll */
 .rev{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}
 .rev.vis{opacity:1;transform:none}
@@ -200,6 +208,7 @@ footer a:hover{color:var(--laton-claro)}
         <li><a href="#inicio">Inicio</a></li><li><a href="#servicios">Servicios</a></li>
         <li><a href="#galeria">Galería</a></li><li><a href="#equipo">Equipo</a></li>
         <li><a href="#precios">Precios</a></li><li><a href="#contacto">Contacto</a></li>
+        <li><button class="btn btn-borde" id="btnCuenta" type="button">Ingresar</button></li>
         <li><a class="btn btn-oro" href="#reserva">Reservar cita</a></li>
       </ul>
     </nav>
@@ -296,7 +305,7 @@ footer a:hover{color:var(--laton-claro)}
 <section id="reserva">
   <div class="wrap" style="max-width:820px">
     <h2 class="sec-title rev">Reserva tu cita</h2>
-    <p class="sec-sub rev">Completa el formulario y se abrirá WhatsApp con tus datos listos para enviar.</p>
+    <p class="sec-sub rev">Ver la información es libre. Para confirmar tu cita necesitas ingresar con tu celular y una contraseña; si es tu primera vez, crea tu cuenta en un minuto.</p>
     <form id="form" novalidate class="rev">
       <div><label for="nombre">Nombre</label><input id="nombre" autocomplete="name"><span class="err" id="e-nombre"></span></div>
       <div><label for="tel">Teléfono</label><input id="tel" type="tel" autocomplete="tel" inputmode="tel"><span class="err" id="e-tel"></span></div>
@@ -304,7 +313,7 @@ footer a:hover{color:var(--laton-claro)}
       <div><label for="fecha">Fecha</label><input id="fecha" type="date"><span class="err" id="e-fecha"></span></div>
       <div><label for="hora">Hora</label><select id="hora"></select><span class="err" id="e-hora"></span></div>
       <div class="full"><label for="msg">Mensaje (opcional)</label><textarea id="msg" rows="3"></textarea></div>
-      <div class="full"><button class="btn btn-oro" type="submit">Enviar reserva por WhatsApp</button></div>
+      <div class="full"><button class="btn btn-oro" type="submit">Reservar cita</button><p id="resMsg" role="status" style="margin-top:12px"></p></div>
     </form>
     <details class="cambio rev"><summary>Cambiar o cancelar mi cita</summary>
       <form id="formCambio" novalidate>
@@ -347,6 +356,10 @@ footer a:hover{color:var(--laton-claro)}
 <a class="wa" id="waFlot" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
   <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.200c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.300 0 .5l-.4.600c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.600-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.1 1.400z"/></svg>
 </a>
+
+<div id="cuenta" role="dialog" aria-modal="true" aria-labelledby="cTit" hidden>
+  <div class="cbox"><button id="cCerrar" aria-label="Cerrar">&times;</button><h2 id="cTit">Mi cuenta</h2><p id="cAviso" role="status"></p><div id="cCont"></div></div>
+</div>
 
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
   <button id="lbCerrar" aria-label="Cerrar">&times;</button>
@@ -446,7 +459,8 @@ const hs=$("hora"); hs.innerHTML='<option value="">Selecciona una hora</option>'
 for(let h=NEGOCIO.horaInicio;h<NEGOCIO.horaFin;h++){
   ["00","30"].forEach(m=>{ hs.insertAdjacentHTML("beforeend",`<option>${String(h).padStart(2,"0")}:${m}</option>`); });
 }
-const hoy=new Date().toISOString().split("T")[0]; $("fecha").min=hoy;
+const hoy=new Date().toLocaleDateString("en-CA"); // fecha local, no UTC
+$("fecha").min=hoy;
 
 /* ===== Galería + lightbox ===== */
 const paletas=[["#1d1c20","#b8893b"],["#D62828","#7a1515"],["#1F1F1F","#C5A059"],["#b8893b","#1d1c20"],["var(--rojo)","#1d1c20"],["#3a3940","#d9ad5f"]];
@@ -494,7 +508,7 @@ $("burger").onclick=()=>{const o=$("menu").classList.toggle("open");$("burger").
 $("menu").addEventListener("click",e=>{if(e.target.tagName==="A"){$("menu").classList.remove("open");$("burger").setAttribute("aria-expanded","false");}});
 
 /* ===== Formulario con validación y envío a WhatsApp ===== */
-$("form").addEventListener("submit",e=>{
+$("form").addEventListener("submit",async e=>{
   e.preventDefault();
   const v={nombre:$("nombre").value.trim(),tel:$("tel").value.trim(),servicio:sel.value,fecha:$("fecha").value,hora:hs.value,msg:$("msg").value.trim()};
   const errores={
@@ -514,8 +528,11 @@ $("form").addEventListener("submit",e=>{
   if(!ok){document.querySelector(".invalid").focus();return;}
   const [y,m,d]=v.fecha.split("-");
   const texto=`Hola, quiero reservar una cita en ${NEGOCIO.nombre}.\n\nNombre: ${v.nombre}\nTeléfono: ${v.tel}\nServicio: ${v.servicio}\nFecha: ${d}/${m}/${y}\nHora: ${v.hora}`+(v.msg?`\nMensaje: ${v.msg}`:"");
-  if(sb)sb.from("citas").insert({nombre:v.nombre,telefono:v.tel,servicio:v.servicio,fecha:v.fecha,hora:v.hora,mensaje:v.msg||null}).then(()=>{});
-  window.open(wa(texto),"_blank","noopener");
+  if(!sb){window.open(wa(texto),"_blank","noopener");return;}
+  if(!user){reintento=true;abrirCuenta("Ingresa o crea tu cuenta para confirmar tu cita.");return;}
+  const rs=$("resMsg"),{error}=await sb.from("citas").insert({nombre:v.nombre,telefono:t9(v.tel),servicio:v.servicio,fecha:v.fecha,hora:v.hora,mensaje:v.msg||null});
+  if(error){rs.textContent="No pudimos guardar tu cita. Inténtalo de nuevo o escríbenos por WhatsApp.";rs.style.color="#b3261e";return;}
+  rs.innerHTML=`Cita registrada para el ${d}/${m}/${y} a las ${v.hora}. Te avisaremos por WhatsApp cuando la confirmemos. <a href="${wa(texto)}" target="_blank" rel="noopener">Avisar también por WhatsApp</a>`;rs.style.color="#2e7d32";
 });
 
 /* ===== Fidelidad: cartilla de ejemplo y promo con fecha de fin ===== */
@@ -533,6 +550,66 @@ $("formCambio").addEventListener("submit",e=>{
   const fm=x=>x.split("-").reverse().join("/");
   window.open(wa(`Hola, quiero ${a.toLowerCase()} en ${NEGOCIO.nombre}.\nNombre: ${n}\nFecha de mi cita: ${fm(f)}`+(a.startsWith("Cambiar")&&nv?`\nNueva fecha: ${fm(nv)}`:"")),"_blank","noopener");
 });
+
+/* ===== Cuenta de cliente: celular + contraseña (solo para agendar) ===== */
+const t9=x=>String(x).replace(/\D/g,"").slice(-9), mail=x=>`${t9(x)}@${APP_CONFIG.cuentaDominio}`;
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fm=x=>x.split("-").reverse().join("/");
+let user=null,perfil=null,reintento=false;
+const cu=$("cuenta"),cc=$("cCont");
+const aviso=(x,ok)=>{$("cAviso").textContent=x||"";$("cAviso").style.color=ok?"#2e7d32":"#b3261e";};
+function abrirCuenta(msg){aviso(msg,true);user?vistaCuenta():vistaAuth("entrar");cu.hidden=false;$("cCerrar").focus();}
+function cerrarCuenta(){cu.hidden=true;reintento=false;}
+function vistaAuth(m){
+  const c=m==="crear";
+  $("cTit").textContent=c?"Crear cuenta":"Ingresar";
+  cc.innerHTML=`<div class="tabs"><button class="btn${c?"":" on"}" data-m="entrar" type="button">Ingresar</button><button class="btn${c?" on":""}" data-m="crear" type="button">Crear cuenta</button></div>
+  <form id="fa" novalidate>${c?`<div><label for="an">Nombre</label><input id="an" autocomplete="name"></div>`:""}
+  <div><label for="at">Celular</label><input id="at" type="tel" inputmode="numeric" autocomplete="tel" placeholder="9 dígitos"></div>
+  <div><label for="ap">Contraseña</label><input id="ap" type="password" autocomplete="${c?"new-password":"current-password"}" placeholder="Mínimo 6 caracteres"></div>
+  <button class="btn btn-oro" type="submit">${c?"Crear cuenta":"Ingresar"}</button></form>
+  <p style="font-size:.85rem;color:var(--suave);margin-top:10px">Solo necesitas cuenta para agendar. ¿Olvidaste tu contraseña? Escríbenos por WhatsApp.</p>`;
+}
+async function vistaCuenta(){
+  $("cTit").textContent="Mi cuenta"; cc.innerHTML="<p>Cargando…</p>";
+  const [c,s]=await Promise.all([sb.from("citas").select("*").gte("fecha",hoy).neq("estado","cancelada").order("fecha").order("hora"),sb.from("clientes").select("sellos").maybeSingle()]);
+  const M=APP_CONFIG.sellosMeta||4,n=s.data?s.data.sellos:null;
+  cc.innerHTML=`<p>Hola, <b>${perfil?esc(perfil.nombre):"cliente"}</b>.</p><h3>Mis próximas citas</h3>`+
+  (c.data&&c.data.length?c.data.map(r=>`<div class="svc"><b>${fm(r.fecha)} · ${esc(r.hora)}</b><small>${esc(r.servicio)} · ${esc(r.estado)}</small> <button class="btn" style="padding:4px 12px;border-color:var(--rojo);color:var(--rojo)" data-x="${r.id}">Cancelar</button></div>`).join(""):"<p>No tienes citas próximas.</p>")+
+  `<h3 style="margin-top:14px">Mi cartilla de sellos</h3>`+(n===null?"<p>Aún no está vinculada. Pídenos en el local que la vinculemos a tu cuenta.</p>":`<div style="display:flex;gap:10px;margin:8px 0">${Array.from({length:M},(_,i)=>`<span class="sello${i<n?" on":""}"></span>`).join("")}</div><p>${n} de ${M} sellos</p>`)+
+  `<button class="btn btn-oro" id="salir" type="button" style="margin-top:14px">Cerrar sesión</button>`;
+}
+async function cancelar(id){
+  if(!confirm("¿Cancelar esta cita?"))return;
+  const {error}=await sb.rpc("cancelar_cita",{cid:+id});
+  aviso(error?"No se pudo cancelar la cita.":"Cita cancelada.",!error);vistaCuenta();
+}
+$("btnCuenta").hidden=!sb;
+if(sb){
+  $("btnCuenta").onclick=()=>{$("menu").classList.remove("open");abrirCuenta();};
+  $("cCerrar").onclick=cerrarCuenta;
+  cu.addEventListener("click",e=>{if(e.target===cu)cerrarCuenta();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!cu.hidden)cerrarCuenta();});
+  cc.addEventListener("click",e=>{const d=e.target.dataset;if(d.m){aviso("");vistaAuth(d.m);}if(d.x)cancelar(d.x);if(e.target.id==="salir"){sb.auth.signOut();cerrarCuenta();}});
+  cc.addEventListener("submit",async e=>{
+    if(e.target.id!=="fa")return; e.preventDefault();
+    const crear=!!$("an"),t=t9($("at").value),p=$("ap").value,n=crear?$("an").value.trim():"";
+    if(t.length!==9)return aviso("Escribe tu celular de 9 dígitos.");
+    if(crear&&n.length<2)return aviso("Escribe tu nombre.");
+    if(p.length<6)return aviso("La contraseña debe tener al menos 6 caracteres.");
+    const r=crear?await sb.auth.signUp({email:mail(t),password:p,options:{data:{nombre:n,telefono:t}}}):await sb.auth.signInWithPassword({email:mail(t),password:p});
+    if(r.error)return aviso(crear?"Ese celular ya tiene cuenta. Prueba ingresar.":"Celular o contraseña incorrectos.");
+    if(!r.data.session)aviso("Cuenta creada. Ahora ingresa con tu celular y contraseña.",true);
+  });
+  sb.auth.onAuthStateChange((_,ses)=>setTimeout(async()=>{
+    user=ses?ses.user:null;perfil=null;
+    if(user){const {data}=await sb.from("perfiles").select("nombre,telefono").maybeSingle();perfil=data;
+      if(perfil){if(!$("nombre").value)$("nombre").value=perfil.nombre;if(!$("tel").value)$("tel").value=perfil.telefono||"";}}
+    $("btnCuenta").textContent=user?"Mi cuenta":"Ingresar";
+    if(!cu.hidden)user?vistaCuenta():vistaAuth("entrar");
+    if(user&&reintento){reintento=false;cerrarCuenta();$("form").requestSubmit();}
+  },0));
+}
 
 /* ===== Horarios llenos del día (Supabase) ===== */
 $("fecha").addEventListener("change",async()=>{
