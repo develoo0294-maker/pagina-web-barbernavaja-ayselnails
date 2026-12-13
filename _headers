@@ -1,4 +1,4 @@
 /assets/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=3600, must-revalidate
 /admin.html
   X-Robots-Tag: noindex

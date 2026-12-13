@@ -4,7 +4,7 @@ Sitio web estático para reservas, catálogo de servicios y administración. Se 
 
 ## Configuración de Supabase
 
-1. En SQL Editor, ejecuta `supabase/schema.sql`, `supabase/02_cuentas_y_avisos.sql` y `supabase/03_servicios_reales.sql`, en ese orden. La última migración reemplaza los servicios actuales por los del catálogo del sitio y deja los precios vacíos para configurarlos desde `admin.html`.
+1. En SQL Editor, ejecuta en orden `supabase/schema.sql`, `supabase/02_cuentas_y_avisos.sql` y `supabase/04_fotos.sql` (crea el espacio de fotos). Si quieres los servicios reales del banner, ejecuta también `supabase/03_servicios_reales.sql`.
 2. `config.js` contiene la URL y la clave pública (`publishable`) del proyecto. Esa clave puede estar en el navegador; nunca pongas una clave `service_role` o `secret` en ese archivo.
 3. En Supabase Authentication, crea el usuario administrador. Añade su UUID a `public.admins` desde SQL Editor para habilitar el panel `/admin.html`.
 4. Las cuentas de clientes usan un correo sintético derivado del celular. Desactiva la confirmación por correo en Authentication o los clientes no podrán completar el registro con ese correo ficticio.
@@ -23,7 +23,7 @@ El flujo revisa cada 10 minutos las citas confirmadas y envía una confirmación
 - `config.js`: datos del negocio y configuración pública de Supabase.
 - `supabase/schema.sql`: tablas, políticas RLS, permisos y función de disponibilidad.
 - `supabase/02_cuentas_y_avisos.sql`: migración de cuentas de clientes y avisos.
-- `supabase/03_servicios_reales.sql`: carga el catálogo actual de servicios y deja los precios por configurar.
+- `supabase/04_fotos.sql`: bucket `fotos` y permisos para que solo el admin suba o borre.
 - `assets/`: logos y favicon.
 
-Las claves privadas no deben subirse a GitHub. Las imágenes añadidas por el administrador deben guardarse en `assets/img/` y referenciarse con una ruta relativa.
+Las claves privadas no deben subirse a GitHub. Las fotos de la galería y del equipo se suben desde `admin.html` (botones "Agregar fotos" y "Subir foto"): se reducen, se pasan a webp y se guardan en el bucket público `fotos` de Supabase. Los logos y el favicon siguen en `assets/`.
