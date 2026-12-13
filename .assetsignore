@@ -1,7 +1,0 @@
-**/.git
-**/.wrangler
-**/.codex-attachments
-**/node_modules
-**/*.sql
-README.md
-wrangler.jsonc
