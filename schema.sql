@@ -31,6 +31,13 @@ create policy "admin clientes" on clientes for all using (es_admin()) with check
 alter table admins enable row level security;
 create policy "yo" on admins for select using (user_id = auth.uid());
 
+-- Permisos de API; RLS sigue limitando qué filas puede ver o modificar cada rol.
+grant select on public.servicios, public.equipo, public.galeria, public.testimonios to anon, authenticated;
+grant insert, update, delete on public.servicios, public.equipo, public.galeria, public.testimonios to authenticated;
+grant select, insert, update, delete on public.citas, public.clientes to authenticated;
+grant insert on public.citas to anon;
+grant select on public.admins to authenticated;
+
 -- Horarios llenos de un día (sin exponer datos de clientes)
 create function horas_ocupadas(f date, cupo int default 1) returns setof text language sql security definer stable set search_path=public as
 $$ select hora from citas where fecha = f and estado in ('pendiente','confirmada') group by hora having count(*) >= cupo $$;
