@@ -1,8 +1,8 @@
 /* Configuración del sitio. La clave "anon" es pública: la seguridad la dan las políticas RLS de Supabase.
    NUNCA pongas aquí la clave "service_role". */
 window.APP_CONFIG = {
-  supabaseUrl: "https://TU-PROYECTO.supabase.co",
-  supabaseAnonKey: "TU_CLAVE_ANON_PUBLICA",
+  supabaseUrl: "https://bwrsaunwurkgghjtqxqh.supabase.co",
+  supabaseAnonKey: "sb_publishable_26i63TcaUBzMD0PC-kn6Jg_VVpKrl7Q",
   sellosMeta: 4,        // sellos para completar la cartilla
   cupoPorHora: 2,       // citas simultáneas por horario (cuántos profesionales atienden a la vez)
   negocio: {
