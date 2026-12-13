@@ -16,7 +16,6 @@
 <style>
 /* ===== VARIABLES: cambia aquí la paleta y las fuentes ===== */
 :root{
-  --color-bg:#FAFAF7; --color-text:#1A1A1A; --color-accent:#C9A96E; --radius:12px; --space:8px;
   /* Barbería: negro carbón y oro */
   --carbon:#141414; --carbon-2:#1F1F1F;
   --laton:#C69C53; --laton-claro:#D9B472; --hueso:#F4EFE6;
@@ -182,33 +181,8 @@ footer a:hover{color:var(--laton-claro)}
 .rev{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}
 .rev.vis{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rev{opacity:1;transform:none}html{scroll-behavior:auto}}
-/* Refinamiento visual y composición mobile-first */
-:root{--fondo:var(--color-bg);--texto:var(--color-text);--laton:var(--color-accent);--laton-claro:#dfc58e;--carbon:#282623;--carbon-2:#34312d;--radio:var(--radius);--suave:#625d56;--crema:#f0ebe2}
-body{padding-bottom:76px;line-height:1.65}section{padding:clamp(56px,9vw,96px) 0}.wrap{width:min(1120px,calc(100% - 40px))}
-h1{font-size:clamp(2.4rem,7vw + .5rem,5.6rem);max-width:14ch;margin-inline:auto}.sec-title{font-size:clamp(1.9rem,5vw + .5rem,3rem)}.sec-sub{max-width:65ch}
-.btn{min-height:48px;padding:12px 22px;border-radius:var(--radius);transition:transform .25s cubic-bezier(.4,0,.2,1),background .25s cubic-bezier(.4,0,.2,1),color .25s cubic-bezier(.4,0,.2,1)}
-header{background:rgba(40,38,35,.96)}nav a,.burger{min-height:44px;display:grid;align-items:center}.hero{min-height:90svh;background:linear-gradient(145deg,#282623 0 63%,#6f5542 63% 100%)}.hero::after{display:none}.marcas img{width:min(38%,180px);aspect-ratio:1;object-fit:contain}.hero p{max-width:48ch}
-.dos{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.panel{padding:clamp(20px,4vw,34px)}.panel.nails{border-top-color:var(--color-accent)}
-#fidelidad{background:var(--carbon)!important;border-radius:40px 0 0 0;margin-top:20px}.precios{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.grid button:nth-child(3n + 2){aspect-ratio:4/5}.grid button:nth-child(3n){aspect-ratio:5/4}
-.persona{box-shadow:0 4px 20px rgba(0,0,0,.06)}.persona:hover{box-shadow:0 8px 24px rgba(0,0,0,.09)}#testimonios{border-radius:40px 40px 0 0}
-form{border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.05)}input,select,textarea{min-height:48px;border-radius:var(--radius)}
-footer{padding:44px 0 28px}footer ul{gap:14px 22px}.legal{margin-top:20px!important;font-size:.9rem}
-.tapbar{display:none}.login-card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin:20px 0}.login-card h3{margin-bottom:12px}.login-card form{padding:0;border:0;box-shadow:none;grid-template-columns:1fr}.login-card .btn{width:100%}.loyalty-card{background:linear-gradient(135deg,#38342e,#63533b);color:#fff;border:1px solid rgba(223,197,142,.6);border-radius:var(--radius);padding:24px;box-shadow:0 12px 30px rgba(0,0,0,.16);margin:16px 0}.loyalty-card strong{color:#e3ca94}.account-actions{display:flex;gap:12px;flex-wrap:wrap}.outline-dark{border:1px solid currentColor;background:transparent;color:inherit}.icon-link{display:inline-flex;align-items:center;gap:8px}
-@media(max-width:700px){
-  .wrap{width:calc(100% - 32px)}.hero{min-height:86svh;padding-top:calc(var(--header-h) + 28px);background:linear-gradient(165deg,#282623 0 68%,#6f5542 68%)}
-  .marcas{gap:16px}.marcas img{width:40%;max-width:144px}.hero p{font-size:1rem}.hero .acciones{gap:10px}.acciones .btn{flex:1;min-width:140px}
-  .dos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panel{padding:18px 14px}.panel h3{font-size:1.45rem}.svc{font-size:.92rem}.svc small{font-size:.8rem}
-  #fidelidad{margin-top:8px;border-radius:48px 0 0 0}.fid{gap:24px}.precios{gap:28px}
-  .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 12px;margin-right:-16px}.grid button{flex:0 0 72%;scroll-snap-align:start;aspect-ratio:4/5}.grid button:nth-child(3n + 2){aspect-ratio:4/5}.grid button:nth-child(3n){aspect-ratio:5/4}
-  .equipo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-16px;padding-bottom:12px}.persona{flex:0 0 78%;scroll-snap-align:start}.persona img{width:100%;height:240px;object-fit:cover}
-  .contacto{gap:20px}iframe{min-height:260px}.wa{bottom:88px;right:14px;width:52px;height:52px}
-  .tapbar{position:fixed;z-index:80;inset:auto 10px 10px;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(250,250,247,.88);backdrop-filter:blur(16px);border:1px solid rgba(40,38,35,.1);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.12)}
-  .tapbar a{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#625d56;font-size:.68rem;font-weight:700}.tapbar a[aria-current=page]{color:#725720}.tapbar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-}
-.loyalty-card #userStamps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.loyalty-card .sello{width:36px;height:36px;background:rgba(255,255,255,.08);border-color:#c9b98f}.loyalty-card .sello.on{background:var(--color-accent)}
-@media(min-width:701px){body{padding-bottom:0}.tapbar{display:none}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
@@ -278,10 +252,6 @@ footer{padding:44px 0 28px}footer ul{gap:14px 22px}.legal{margin-top:20px!import
       </div>
     </div>
   </div>
-</section>
-
-<section id="cuenta">
-  <div class="wrap" style="max-width:760px"><h2 class="sec-title rev">Tu cuenta y tus puntos</h2><p class="sec-sub rev">Crea tu tarjeta digital con tu teléfono. Tus datos se guardan en este dispositivo.</p><div id="accountPanel" class="login-card rev" aria-live="polite"></div></div>
 </section>
 
 <section id="precios">
@@ -370,17 +340,9 @@ footer{padding:44px 0 28px}footer ul{gap:14px 22px}.legal{margin-top:20px!import
 <footer>
   <div class="wrap">
     <ul><li><a href="#inicio">Inicio</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#galeria">Galería</a></li><li><a href="#precios">Precios</a></li><li><a href="#reserva">Reservar</a></li><li><a href="#contacto">Contacto</a></li></ul>
-    <ul class="legal"><li><a href="cookies.html">Política de cookies</a></li><li><a href="privacidad.html">Aviso de privacidad</a></li><li><a href="terminos.html">Términos y condiciones</a></li></ul>
     <p>&copy; <span id="anio"></span> <span class="nombre">Navaja Brava y Aysel Nails</span>. Todos los derechos reservados.</p>
   </div>
 </footer>
-<nav class="tapbar" aria-label="Navegación móvil">
-  <a href="#inicio" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
-  <a href="#servicios"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span>Servicios</span></a>
-  <a href="#galeria"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Galería</span></a>
-  <a href="#reserva"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Reservar</span></a>
-  <a href="#cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mi cuenta</span></a>
-</nav>
 
 <a class="wa" id="waFlot" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
   <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.200c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.300 0 .5l-.4.600c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.600-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.1 1.400z"/></svg>
@@ -396,7 +358,7 @@ footer{padding:44px 0 28px}footer ul{gap:14px 22px}.legal{margin-top:20px!import
 <script>
 (async()=>{
 /* =====================================================
-   DATOS: el negocio está en config.js; servicios, equipo y reseñas son editables aquí
+   DATOS: el negocio está en config.js; los servicios, equipo, galería y reseñas de abajo son ejemplos que Supabase reemplaza
    ===================================================== */
 const NEGOCIO = APP_CONFIG.negocio;
 
@@ -432,7 +394,17 @@ const TESTIMONIOS = [
   ["Qué hermoso el lugar, lo recomiendo.","Aracely Silva"]
 ];
 
+/* ===== Supabase: si está configurado, reemplaza los datos de ejemplo ===== */
+const sb=(window.supabase&&!APP_CONFIG.supabaseUrl.includes("TU-PROYECTO"))?window.supabase.createClient(APP_CONFIG.supabaseUrl,APP_CONFIG.supabaseAnonKey):null;
 let GALERIA=[];
+if(sb){try{
+  const q=t=>sb.from(t).select("*").eq("activo",true).order("orden",{ascending:true});
+  const [s,e,t,g]=await Promise.all(["servicios","equipo","testimonios","galeria"].map(q));
+  if(s.data?.length){SERVICIOS.barber.length=0;SERVICIOS.nails.length=0;s.data.forEach(r=>(r.categoria==="barberia"?SERVICIOS.barber:SERVICIOS.nails).push([r.nombre,r.descripcion||"",r.precio]));}
+  if(e.data?.length){EQUIPO.length=0;e.data.forEach(r=>EQUIPO.push([r.nombre,r.especialidad,r.foto]));}
+  if(t.data?.length){TESTIMONIOS.length=0;t.data.forEach(r=>TESTIMONIOS.push([r.texto,r.autor]));}
+  if(g.data?.length)GALERIA=g.data;
+}catch(err){console.warn("Usando datos de ejemplo",err);}}
 
 /* ===== Utilidades ===== */
 const $ = id => document.getElementById(id);
@@ -542,6 +514,7 @@ $("form").addEventListener("submit",e=>{
   if(!ok){document.querySelector(".invalid").focus();return;}
   const [y,m,d]=v.fecha.split("-");
   const texto=`Hola, quiero reservar una cita en ${NEGOCIO.nombre}.\n\nNombre: ${v.nombre}\nTeléfono: ${v.tel}\nServicio: ${v.servicio}\nFecha: ${d}/${m}/${y}\nHora: ${v.hora}`+(v.msg?`\nMensaje: ${v.msg}`:"");
+  if(sb)sb.from("citas").insert({nombre:v.nombre,telefono:v.tel,servicio:v.servicio,fecha:v.fecha,hora:v.hora,mensaje:v.msg||null}).then(()=>{});
   window.open(wa(texto),"_blank","noopener");
 });
 
@@ -561,22 +534,14 @@ $("formCambio").addEventListener("submit",e=>{
   window.open(wa(`Hola, quiero ${a.toLowerCase()} en ${NEGOCIO.nombre}.\nNombre: ${n}\nFecha de mi cita: ${fm(f)}`+(a.startsWith("Cambiar")&&nv?`\nNueva fecha: ${fm(nv)}`:"")),"_blank","noopener");
 });
 
-/* ===== Cuenta y tarjeta de fidelidad local ===== */
-const metaSellos=Number(APP_CONFIG.sellosMeta)||10, accountPanel=$("accountPanel"), usersKey="nbay.users.v1", sessionKey="nbay.session.v1";
-// FUTURO BACKEND: reemplazar usersRead/localStorage por API autenticada para sincronizar clientes entre dispositivos.
-const usersRead=()=>{try{return JSON.parse(localStorage.getItem(usersKey)||"{}")}catch{return {}}};
-const passwordDigest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,"0")).join("");
-const htmlSafe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function drawAccount(){
- const phone=localStorage.getItem(sessionKey), users=usersRead(), u=phone&&users[phone];
- if(!u){accountPanel.innerHTML=`<h3>Accede a tu tarjeta</h3><form id="accountForm"><div><label for="accountPhone">Número de teléfono</label><input id="accountPhone" type="tel" inputmode="tel" autocomplete="tel" required minlength="7"></div><div><label for="accountPass">Contraseña</label><input id="accountPass" type="password" autocomplete="current-password" required minlength="6"></div><div class="account-actions"><button class="btn btn-oro" type="submit">Iniciar sesión</button><button class="btn outline-dark" id="registerAccount" type="button">Crear cuenta</button></div><p id="accountError" role="alert"></p></form>`;
-  $("accountForm").onsubmit=async e=>{e.preventDefault();const p=$("accountPhone").value.replace(/\D/g,""),pass=await passwordDigest($("accountPass").value),u=usersRead()[p];if(!u||u.password!==pass){$("accountError").textContent="No encontramos esa cuenta. Revisa tus datos o crea una cuenta.";return}localStorage.setItem(sessionKey,p);drawAccount()};
-  $("registerAccount").onclick=async()=>{const p=$("accountPhone").value.replace(/\D/g,""),pass=$("accountPass").value;if(p.length<7||pass.length<6){$("accountError").textContent="Completa un teléfono válido y una contraseña de al menos 6 caracteres.";return}const all=usersRead();if(all[p]){$("accountError").textContent="Ese teléfono ya está registrado. Inicia sesión.";return}const name=prompt("¿Cómo te llamas?");if(!name||name.trim().length<2)return;all[p]={name:name.trim(),password:await passwordDigest(pass),id:"NB-"+crypto.randomUUID().slice(0,8).toUpperCase(),stamps:0};localStorage.setItem(usersKey,JSON.stringify(all));localStorage.setItem(sessionKey,p);drawAccount()};return;
- }
- const progress=Math.min(u.stamps,metaSellos);accountPanel.innerHTML=`<h3>¡Hola, ${htmlSafe(u.name)}!</h3><article class="loyalty-card"><p><strong>Navaja Brava · Aysel Nails</strong></p><p style="font-size:1.4rem;margin-top:12px">Tarjeta de fidelidad</p><p>${htmlSafe(u.name)} · ID ${htmlSafe(u.id)}</p><div id="userStamps" aria-label="${progress} de ${metaSellos} sellos"></div><p><strong>${progress} de ${metaSellos} visitas</strong> — ${progress>=metaSellos?"¡Tu próximo servicio es gratis!":"tu próximo servicio es gratis al completar la tarjeta."}</p></article><div class="account-actions"><button class="btn btn-oro" id="addStamp" ${progress>=metaSellos?"disabled":""}>Añadir sello</button><button class="btn outline-dark" id="logout">Cerrar sesión</button></div>`;
- $("userStamps").innerHTML=Array.from({length:metaSellos},(_,i)=>`<span class="sello ${i<progress?"on":""}" aria-hidden="true"></span>`).join("");$("addStamp").onclick=()=>{const all=usersRead();all[phone].stamps=(all[phone].stamps+1)% (metaSellos+1);localStorage.setItem(usersKey,JSON.stringify(all));drawAccount()};$("logout").onclick=()=>{localStorage.removeItem(sessionKey);drawAccount()};
-}
-drawAccount();
+/* ===== Horarios llenos del día (Supabase) ===== */
+$("fecha").addEventListener("change",async()=>{
+  const ops=[...hs.options].filter(o=>o.index>0);
+  ops.forEach(o=>{o.dataset.h=o.dataset.h||o.value;o.disabled=false;o.text=o.dataset.h;});
+  if(!sb||!$("fecha").value)return;
+  const {data}=await sb.rpc("horas_ocupadas",{f:$("fecha").value,cupo:APP_CONFIG.cupoPorHora||1});
+  (data||[]).forEach(h=>{const o=ops.find(x=>x.dataset.h===h);if(o){o.disabled=true;o.text=h+" (ocupada)";}});
+});
 
 /* ===== Agenda en línea (futuro): si agendaUrl tiene enlace, los botones "Reservar" van allí ===== */
 if(NEGOCIO.agendaUrl){document.querySelectorAll('a[href="#reserva"]').forEach(a=>{a.href=NEGOCIO.agendaUrl;a.target="_blank";a.rel="noopener";});}
