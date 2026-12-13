@@ -45,12 +45,8 @@ grant execute on function horas_ocupadas(date, int) to anon, authenticated;
 
 -- Datos de ejemplo (edítalos luego desde admin.html)
 insert into servicios(categoria,nombre,descripcion,precio,orden) values
-('barberia','Corte clásico','Tijera y máquina, acabado limpio.',35,1),('barberia','Degradado (fade)','Bajo, medio o alto, con difuminado preciso.',40,2),
-('barberia','Arreglo de barba','Perfilado y definición del contorno.',25,3),('barberia','Afeitado con toalla caliente','Ritual completo con navaja.',40,4),
-('barberia','Corte + barba','El combo más pedido.',60,5),('barberia','Diseño de cejas','Limpieza y forma natural.',15,6),
-('nails','Manicure','Limpieza, forma y esmaltado.',30,1),('nails','Pedicure','Cuidado completo de pies.',40,2),('nails','Uñas acrílicas','Extensión y diseño a tu gusto.',90,3),
-('nails','Gel','Brillo y resistencia por semanas.',70,4),('nails','Esmaltado semipermanente','Color duradero sin dañar.',45,5),
-('nails','Nail art','Diseños a mano, desde sutiles hasta atrevidos.',15,6),('nails','Retiro de uñas','Retiro seguro de acrílico, gel o semipermanente.',20,7);
+('barberia','Corte clásico',null,null,1),('barberia','Corte moderno',null,null,2),('barberia','Diseño de barba',null,null,3),('barberia','Corte de niños',null,null,4),('barberia','Lavado',null,null,5),('barberia','Mascarilla',null,null,6),('barberia','Sesión de vaporización',null,null,7),('barberia','Pigmentación',null,null,8),('barberia','Servicio VIP',null,null,9),
+('nails','Manicure gel y acrigel',null,null,1),('nails','Pedicure gel',null,null,2),('nails','Uñas acrílicas',null,null,3),('nails','Manicure y pedicure',null,null,4),('nails','Combinada (rusa y hardware)',null,null,5),('nails','Baby boomer',null,null,6),('nails','Ojo de gato',null,null,7),('nails','Encapsuladas',null,null,8),('nails','Esculpidas',null,null,9),('nails','Reconstrucción de uñas',null,null,10);
 insert into testimonios(autor,texto,orden) values
 ('Angela Torres','Excelente atención. Es un salón doble, de manicura y barbería.',1),('Karla Keiko Torres Guerra','Excelente servicio, muy buen acabado. Recomendado.',2),('Aracely Silva','Qué hermoso el lugar, lo recomiendo.',3);
 

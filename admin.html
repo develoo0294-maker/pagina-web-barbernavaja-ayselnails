@@ -8,25 +8,35 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}butto
 
 :root{--carbon:#141414;--oro:#C69C53;--rojo:#D62828}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f2f0;color:#221C1D}
-header{background:var(--carbon);color:#F4EFE6;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+header{background:var(--carbon);color:#F4EFE6;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header b{font-size:1rem}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--carbon);border-top:2px solid var(--oro);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:0;background:transparent;color:#bdb6aa;padding:8px 2px 7px;font-size:.68rem;min-height:56px}
+#tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-pressed=true]{background:#262626;color:var(--oro);box-shadow:inset 0 3px 0 var(--oro)}
+#cab h2{margin:0 0 4px;font-size:1.35rem}#cab p{margin:0 0 14px;color:#6E6263;font-size:.92rem}
+.dia{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.dia strong{flex:1;min-width:150px;text-align:center;text-transform:capitalize}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700}
+.b-pendiente{background:#fff3cd;color:#7a5b00}.b-confirmada{background:#d9f2e0;color:#1b6b34}.b-cancelada{background:#f6d9d6;color:#9b1c13}
+button.ok{background:#1b6b34;border-color:#1b6b34;color:#fff}button.prim{background:var(--oro);color:var(--carbon);font-weight:700}
+.vacio{background:#fff;border:1.5px dashed #c9c2bb;border-radius:12px;padding:28px;text-align:center;color:#6E6263}
+.cuenta{color:#6E6263;font-size:.9rem;margin:0 0 10px}
 button,.ac a{font:inherit;padding:8px 14px;border-radius:8px;border:1.5px solid var(--oro);background:#fff;color:var(--carbon);cursor:pointer;text-decoration:none;font-size:.9rem}
 header button{background:transparent;color:#F4EFE6}button[aria-pressed=true]{background:var(--oro);color:var(--carbon)}
 button.pe{border-color:var(--rojo);color:var(--rojo)}button:disabled{opacity:.5}
-main,#login{max-width:1100px;margin:20px auto;padding:0 16px}#login{max-width:360px;margin-top:80px}
+main,#login{max-width:1100px;margin:20px auto;padding:0 16px}main{padding-bottom:96px}#login{max-width:360px;margin-top:80px}
 form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
 input,select{padding:9px;border:1.5px solid #bbb;border-radius:8px;font:inherit;min-width:0}
 .sc{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:8px;border-bottom:1px solid #e3dfdc;text-align:left;font-size:.9rem}
 td input:not([type=checkbox]){width:100%;min-width:90px}.ac{display:flex;gap:6px;white-space:nowrap}
-.e,#lm{color:#b3261e}#aviso{position:fixed;bottom:16px;left:16px;background:var(--carbon);color:#fff;padding:0 14px;border-radius:8px}#aviso:not(:empty){padding:10px 14px}
+.e,#lm{color:#b3261e}#aviso{position:fixed;bottom:76px;left:16px;z-index:11;background:var(--carbon);color:#fff;padding:0 14px;border-radius:8px}#aviso:not(:empty){padding:10px 14px}
 .sellos{display:flex;gap:10px;margin:10px 0}.sello{width:44px;height:44px;border-radius:50%;border:2px dashed #888}.sello.on{background:var(--oro);border:2px solid var(--oro)}
 .ac a{display:inline-flex;align-items:center;justify-content:center}
 /* ===== Celular: tablas como tarjetas, pestañas con scroll, botones táctiles ===== */
 @media(max-width:700px){
- header{position:sticky;top:0;z-index:5;padding:10px 12px}
- nav{order:3;flex:none;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
- nav button{white-space:nowrap}
+ header{padding:10px 12px}
  button,.ac a,input,select{min-height:44px}
+ #tabs button{min-height:56px}
  input,select{font-size:16px}
  main{margin:12px auto;padding:0 12px}#login{margin-top:32px}
  .sc{overflow:visible}
@@ -38,11 +48,11 @@ td input:not([type=checkbox]){width:100%;min-width:90px}.ac{display:flex;gap:6px
  td.ac{display:flex;flex-wrap:wrap}td.ac::before{display:none}
  td.ac>*{flex:1 1 40%;text-align:center}
  td input[type=checkbox]{width:24px;height:24px;min-height:24px}
- #aviso{left:12px;right:12px;bottom:12px;text-align:center}
+ #aviso{left:12px;right:12px;bottom:76px;text-align:center}
 }
 </style></head><body>
 <div id="login"><h1>Admin</h1><form id="lf"><label>Correo <input id="em" type="email" autocomplete="username" required></label><label>Contraseña <input id="pw" type="password" autocomplete="current-password" required></label><button>Entrar</button><p id="lm" role="alert"></p></form></div>
-<div id="app" hidden><header><b>Navaja Brava y Aysel Nails</b><nav id="tabs"></nav><button id="salir">Salir</button></header><main id="vista"></main></div>
+<div id="app" hidden><header><b>Navaja Brava y Aysel Nails</b><button id="salir">Salir</button></header><main><div id="cab"><h2 id="tit"></h2><p id="hint"></p></div><div id="vista"></div></main><nav id="tabs" aria-label="Secciones"></nav></div>
 <div id="aviso" role="status"></div>
 <script>
 const C=APP_CONFIG,N=C.negocio,sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey),$=id=>document.getElementById(id);
@@ -54,8 +64,13 @@ const TABLAS={
  equipo:[["nombre"],["especialidad"],["foto"],["orden","number"],["activo","check"]],
  galeria:[["imagen"],["alt"],["orden","number"],["activo","check"]],
  testimonios:[["autor"],["texto"],["orden","number"],["activo","check"]]};
-const NUEVO={servicios:{categoria:"barberia",nombre:"Nuevo servicio",precio:0},equipo:{nombre:"Nombre"},galeria:{imagen:"assets/img/foto.webp"},testimonios:{autor:"Cliente",texto:"Texto"}};
-const ETIQ={citas:"Citas",servicios:"Servicios y precios",equipo:"Equipo",galeria:"Galería",testimonios:"Reseñas",fidelidad:"Fidelidad"};
+const NUEVO={servicios:{categoria:"barberia",nombre:"Nuevo servicio",precio:null},equipo:{nombre:"Nombre"},galeria:{imagen:"assets/img/foto.webp"},testimonios:{autor:"Cliente",texto:"Texto"}};
+const ETIQ={citas:"Citas",servicios:"Servicios",fidelidad:"Fidelidad",equipo:"Equipo",galeria:"Fotos",testimonios:"Reseñas"};
+const TIT={citas:"Citas del día",servicios:"Servicios y precios",fidelidad:"Cartilla de sellos",equipo:"Equipo",galeria:"Fotos de trabajos",testimonios:"Reseñas de clientes"};
+const AYUDA={citas:"Confirma o cancela cada cita. \"Recordar\" abre WhatsApp con el mensaje listo.",servicios:"Cambia nombre y precio, y toca Guardar en esa tarjeta. Con el precio vacío la página muestra \"Consultar\". Quita la marca de \"Visible\" para ocultar un servicio.",fidelidad:"Busca al cliente por su celular para ver o sumar sellos.",equipo:"Las personas que salen en la página. Sin nadie cargado, esa sección no se muestra.",galeria:"Las fotos que salen en la página. Sin fotos cargadas, esa sección no se muestra. Sube la imagen a assets/img (webp) y escribe aquí su ruta.",testimonios:"Opiniones que rotan en la página."};
+const LBL={categoria:"Local",nombre:"Nombre",descripcion:"Descripción",precio:"Precio (S/)",orden:"Posición",activo:"Visible",especialidad:"Especialidad",foto:"Foto (ruta)",imagen:"Imagen (ruta)",alt:"Texto de la foto",autor:"Cliente",texto:"Opinión"};
+const CAT={barberia:"Barbería",nails:"Uñas"};
+const IC={citas:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',servicios:'<path d="M6 7a3 3 0 1 0 0 .01M6 17a3 3 0 1 0 0 .01M8.5 8.5L20 19M8.5 15.5L20 5"/>',fidelidad:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.500l6.1-.9z"/>',equipo:'<path d="M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2-2.800M16 5.200a3 3 0 0 1 0 5.600"/>',galeria:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.500h.01"/>',testimonios:'<path d="M4 5h16v11H9l-5 4z"/>'};
 const V={citas:vCitas,servicios:()=>crud("servicios"),equipo:()=>crud("equipo"),galeria:()=>crud("galeria"),testimonios:()=>crud("testimonios"),fidelidad:vFid};
 
 sb.auth.getSession().then(({data})=>{if(data.session)entrar()});
@@ -65,42 +80,50 @@ async function entrar(){
  const {data}=await sb.from("admins").select("user_id");
  if(!data||!data.length){await sb.auth.signOut();$("lm").textContent="Este usuario no tiene permiso de administrador.";return}
  $("login").hidden=true;$("app").hidden=false;
- $("tabs").innerHTML=Object.keys(V).map(k=>`<button data-k="${k}">${ETIQ[k]}</button>`).join("");
- $("tabs").onclick=e=>{const k=e.target.dataset.k;if(k){[...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));V[k]()}};
+ $("tabs").innerHTML=Object.keys(V).map(k=>`<button data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${ETIQ[k]}</button>`).join("");
+ $("tabs").onclick=e=>{const b=e.target.closest("button"),k=b&&b.dataset.k;if(k){[...$("tabs").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));$("tit").textContent=TIT[k];$("hint").textContent=AYUDA[k];$("vista").onclick=null;V[k]();scrollTo(0,0)}};
  $("tabs").firstChild.click();
 }
 function campo([n,tipo,op],v){
- const a=`data-c="${n}" aria-label="${n}"`;
+ const a=`data-c="${n}" aria-label="${LBL[n]||n}"${n==="precio"?` placeholder="Consultar"`:""}`;
  if(tipo==="check")return `<input type="checkbox" ${a} ${v?"checked":""}>`;
- if(tipo==="select")return `<select ${a}>${op.map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select>`;
+ if(tipo==="select")return `<select ${a}>${op.map(o=>`<option value="${o}" ${o===v?"selected":""}>${CAT[o]||o}</option>`).join("")}</select>`;
  return `<input ${a} type="${tipo==="number"?"number":"text"}" value="${esc(v)}">`;
 }
 async function crud(t){
  const cols=TABLAS[t],{data,error}=await sb.from(t).select("*").order("orden");
  if(error){$("vista").innerHTML=`<p class="e">${esc(error.message)}</p>`;return}
- $("vista").innerHTML=`<div class="sc"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th></th></tr></thead><tbody>${data.map(r=>`<tr data-id="${r.id}">${cols.map(c=>`<td data-label="${c[0]}">${campo(c,r[c[0]])}</td>`).join("")}<td class="ac"><button data-a="g">Guardar</button><button data-a="x" class="pe">Eliminar</button></td></tr>`).join("")}</tbody></table></div><p><button id="nuevo">+ Agregar</button></p>${t==="equipo"||t==="galeria"?"<p>Las imágenes van en la carpeta <b>assets/img</b> (formato webp). Escribe aquí su ruta, por ejemplo assets/img/foto1.webp</p>":""}`;
+ $("vista").innerHTML=`<div class="sc"><table><thead><tr>${cols.map(c=>`<th>${LBL[c[0]]||c[0]}</th>`).join("")}<th></th></tr></thead><tbody>${data.map(r=>`<tr data-id="${r.id}">${cols.map(c=>`<td data-label="${LBL[c[0]]||c[0]}">${campo(c,r[c[0]])}</td>`).join("")}<td class="ac"><button data-a="g" class="prim">Guardar</button><button data-a="x" class="pe">Eliminar</button></td></tr>`).join("")}</tbody></table></div>`;
+ if(!data.length)$("vista").insertAdjacentHTML("afterbegin",`<div class="vacio">Todavía no hay nada aquí. Toca "+ Agregar" para crear el primero.</div>`);
+ $("vista").insertAdjacentHTML("afterbegin",`<p><button id="nuevo" class="prim">+ Agregar</button></p>`);
  $("nuevo").onclick=async()=>{const {error}=await sb.from(t).insert(NUEVO[t]);error?aviso(error.message):crud(t)};
  $("vista").onclick=async e=>{
   const a=e.target.dataset.a,tr=e.target.closest("tr");if(!a||!tr)return;
   if(a==="x"){if(!confirm("¿Eliminar este registro?"))return;const {error}=await sb.from(t).delete().eq("id",tr.dataset.id);error?aviso(error.message):crud(t);return}
-  const o={};cols.forEach(([n,tipo])=>{const i=tr.querySelector(`[data-c="${n}"]`);o[n]=tipo==="check"?i.checked:tipo==="number"?(i.value===""?null:+i.value):i.value});
+  if(t==="servicios"&&!tr.querySelector('[data-c="nombre"]').value.trim()){aviso("Escribe un nombre");return}const o={};cols.forEach(([n,tipo])=>{const i=tr.querySelector(`[data-c="${n}"]`);o[n]=tipo==="check"?i.checked:tipo==="number"?(i.value===""?null:+i.value):i.value});
   const {error}=await sb.from(t).update(o).eq("id",tr.dataset.id);aviso(error?error.message:"Guardado");
  };
 }
 function vCitas(){
- $("vista").innerHTML=`<label>Fecha <input type="date" id="fc" value="${hoy}"></label><div id="lc" class="sc"></div>`;
+ let dia=hoy;
+ const f2=d=>d.split("-").reverse().join("/"),mover=n=>{const x=new Date(dia+"T12:00:00");x.setDate(x.getDate()+n);dia=x.toLocaleDateString("en-CA");cargar()};
+ $("vista").innerHTML=`<div class="dia"><button id="dAnt" aria-label="Día anterior">‹ Ayer</button><strong id="dTxt"></strong><button id="dSig" aria-label="Día siguiente">Mañana ›</button></div><div class="dia"><button id="dHoy">Hoy</button><input type="date" id="fc" aria-label="Elegir fecha"></div><p class="cuenta" id="cnt"></p><div id="lc" class="sc"></div>`;
  const cargar=async()=>{
-  const {data,error}=await sb.from("citas").select("*").eq("fecha",$("fc").value).order("hora");
-  $("lc").innerHTML=error?`<p class="e">${esc(error.message)}</p>`:!data.length?"<p>Sin citas este día.</p>":`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Estado</th><th></th></tr></thead><tbody>${data.map(r=>{
-   const m=`Hola ${r.nombre}, te recordamos tu cita en ${N.nombre} el ${r.fecha.split("-").reverse().join("/")} a las ${r.hora} (${r.servicio}). Si necesitas cambiarla, responde este mensaje.`;
-   return `<tr data-id="${r.id}"><td data-label="Hora">${esc(r.hora)}</td><td data-label="Cliente"><div>${esc(r.nombre)}<br><small>${esc(r.telefono)}${r.mensaje?" · "+esc(r.mensaje):""}</small></div></td><td data-label="Servicio">${esc(r.servicio)}</td><td data-label="Estado">${esc(r.estado)}</td><td class="ac"><button data-e="confirmada">Confirmar</button><button data-e="cancelada" class="pe">Cancelar</button><a href="https://wa.me/${tel(r.telefono)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Recordar</a></td></tr>`}).join("")}</tbody></table>`;
+  $("fc").value=dia;$("dTxt").textContent=new Date(dia+"T12:00:00").toLocaleDateString("es-PE",{weekday:"long",day:"numeric",month:"long"})+(dia===hoy?" (hoy)":"");
+  const {data,error}=await sb.from("citas").select("*").eq("fecha",dia).order("hora");
+  if(error){$("lc").innerHTML=`<p class="e">${esc(error.message)}</p>`;return}
+  const pend=data.filter(r=>r.estado==="pendiente").length,act=data.filter(r=>r.estado!=="cancelada").length;
+  $("cnt").textContent=data.length?`${act} cita${act===1?"":"s"} activa${act===1?"":"s"}${pend?` · ${pend} por confirmar`:""}`:"";
+  $("lc").innerHTML=!data.length?'<div class="vacio">No hay citas este día.</div>':`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Estado</th><th></th></tr></thead><tbody>${data.map(r=>{
+   const m=`Hola ${r.nombre}, te recordamos tu cita en ${N.nombre} el ${f2(r.fecha)} a las ${r.hora} (${r.servicio}). Si necesitas cambiarla, responde este mensaje.`;
+   return `<tr data-id="${r.id}"><td data-label="Hora"><b>${esc(r.hora)}</b></td><td data-label="Cliente"><div>${esc(r.nombre)}<br><small><a href="tel:${esc(r.telefono)}">${esc(r.telefono)}</a>${r.mensaje?" · "+esc(r.mensaje):""}</small></div></td><td data-label="Servicio">${esc(r.servicio)}</td><td data-label="Estado"><span class="badge b-${esc(r.estado)}">${esc(r.estado)}</span></td><td class="ac">${r.estado!=="confirmada"?'<button data-e="confirmada" class="ok">Confirmar</button>':""}${r.estado!=="cancelada"?'<button data-e="cancelada" class="pe">Cancelar</button>':""}<a href="https://wa.me/${tel(r.telefono)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Recordar</a></td></tr>`}).join("")}</tbody></table>`;
  };
- $("fc").onchange=cargar;
- $("lc").onclick=async e=>{const s=e.target.dataset.e,tr=e.target.closest("tr");if(!s||!tr)return;const {error}=await sb.from("citas").update({estado:s}).eq("id",tr.dataset.id);error?aviso(error.message):cargar()};
+ $("fc").onchange=()=>{if($("fc").value){dia=$("fc").value;cargar()}};$("dAnt").onclick=()=>mover(-1);$("dSig").onclick=()=>mover(1);$("dHoy").onclick=()=>{dia=hoy;cargar()};
+ $("lc").onclick=async e=>{const s=e.target.dataset.e,tr=e.target.closest("tr");if(!s||!tr)return;if(s==="cancelada"&&!confirm("¿Cancelar esta cita?"))return;const {error}=await sb.from("citas").update({estado:s}).eq("id",tr.dataset.id);error?aviso(error.message):cargar()};
  cargar();
 }
 function vFid(){
- $("vista").innerHTML=`<form id="bf"><label>Teléfono del cliente <input id="bt" inputmode="tel" required></label><button>Buscar</button></form><div id="cl"></div>`;
+ $("vista").innerHTML=`<form id="bf"><label>Celular del cliente <input id="bt" inputmode="tel" placeholder="Ej. 927 737 081" required></label><button class="prim">Buscar</button></form><div id="cl"></div>`;
  $("bf").onsubmit=e=>{e.preventDefault();buscar($("bt").value.replace(/\D/g,"").slice(-9))};
 }
 async function buscar(t){
@@ -110,7 +133,7 @@ async function buscar(t){
   $("nf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("clientes").insert({nombre:$("nn").value,telefono:t,cumpleanos:$("nc").value||null});error?aviso(error.message):buscar(t)};return}
  const pf=data.user_id?null:(await sb.from("perfiles").select("user_id,nombre").eq("telefono",t).maybeSingle()).data;
  const pts=Array.from({length:M},(_,i)=>`<span class="sello${i<data.sellos?" on":""}"></span>`).join("");
- $("cl").innerHTML=`<h2>${esc(data.nombre)}</h2><p>Celular: ${esc(data.telefono)}${data.cumpleanos?" · Cumpleaños: "+data.cumpleanos.split("-").reverse().join("/"):""}</p><div class="sellos">${pts}</div><p>${data.sellos} de ${M} sellos${data.sellos>=M?" · Cartilla completa: entrega el premio y reinicia.":""}</p><button id="mas" ${data.sellos>=M?"disabled":""}>Registrar sello</button> <button id="cero" class="pe">Reiniciar cartilla</button>${pf?` <button id="vinc">Vincular con la cuenta de ${esc(pf.nombre)}</button>`:data.user_id?" <small>Cuenta vinculada</small>":""}`;
+ $("cl").innerHTML=`<h2>${esc(data.nombre)}</h2><p>Celular: ${esc(data.telefono)}${data.cumpleanos?" · Cumpleaños: "+data.cumpleanos.split("-").reverse().join("/"):""}</p><div class="sellos">${pts}</div><p>${data.sellos} de ${M} sellos${data.sellos>=M?" · Cartilla completa: entrega el premio y reinicia.":""}</p><button id="mas" class="prim" ${data.sellos>=M?"disabled":""}>+ Sumar un sello</button> <button id="cero" class="pe">Reiniciar cartilla</button>${pf?` <button id="vinc">Vincular con la cuenta de ${esc(pf.nombre)}</button>`:data.user_id?" <small>Cuenta vinculada</small>":""}`;
  const set=async n=>{const {error}=await sb.from("clientes").update({sellos:n}).eq("id",data.id);error?aviso(error.message):buscar(t)};
  $("mas").onclick=()=>set(data.sellos+1);$("cero").onclick=()=>confirm("¿Reiniciar la cartilla?")&&set(0);
  if(pf)$("vinc").onclick=async()=>{const {error}=await sb.from("clientes").update({user_id:pf.user_id}).eq("id",data.id);error?aviso(error.message):buscar(t)};

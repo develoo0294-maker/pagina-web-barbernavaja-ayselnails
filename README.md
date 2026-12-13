@@ -4,7 +4,7 @@ Sitio web estático para reservas, catálogo de servicios y administración. Se 
 
 ## Configuración de Supabase
 
-1. En SQL Editor, ejecuta `supabase/schema.sql` y después `supabase/02_cuentas_y_avisos.sql`.
+1. En SQL Editor, ejecuta `supabase/schema.sql`, `supabase/02_cuentas_y_avisos.sql` y `supabase/03_servicios_reales.sql`, en ese orden. La última migración reemplaza los servicios actuales por los del catálogo del sitio y deja los precios vacíos para configurarlos desde `admin.html`.
 2. `config.js` contiene la URL y la clave pública (`publishable`) del proyecto. Esa clave puede estar en el navegador; nunca pongas una clave `service_role` o `secret` en ese archivo.
 3. En Supabase Authentication, crea el usuario administrador. Añade su UUID a `public.admins` desde SQL Editor para habilitar el panel `/admin.html`.
 4. Las cuentas de clientes usan un correo sintético derivado del celular. Desactiva la confirmación por correo en Authentication o los clientes no podrán completar el registro con ese correo ficticio.
@@ -23,6 +23,7 @@ El flujo revisa cada 10 minutos las citas confirmadas y envía una confirmación
 - `config.js`: datos del negocio y configuración pública de Supabase.
 - `supabase/schema.sql`: tablas, políticas RLS, permisos y función de disponibilidad.
 - `supabase/02_cuentas_y_avisos.sql`: migración de cuentas de clientes y avisos.
+- `supabase/03_servicios_reales.sql`: carga el catálogo actual de servicios y deja los precios por configurar.
 - `assets/`: logos y favicon.
 
 Las claves privadas no deben subirse a GitHub. Las imágenes añadidas por el administrador deben guardarse en `assets/img/` y referenciarse con una ruta relativa.
