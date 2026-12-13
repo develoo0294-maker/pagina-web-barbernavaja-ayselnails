@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin | Navaja Brava y Aysel Nails</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--carbon:#141414;--oro:#C69C53;--rojo:#D62828}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f2f0;color:#221C1D}
+header{background:var(--carbon);color:#F4EFE6;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+button,.ac a{font:inherit;padding:8px 14px;border-radius:8px;border:1.5px solid var(--oro);background:#fff;color:var(--carbon);cursor:pointer;text-decoration:none;font-size:.9rem}
+header button{background:transparent;color:#F4EFE6}button[aria-pressed=true]{background:var(--oro);color:var(--carbon)}
+button.pe{border-color:var(--rojo);color:var(--rojo)}button:disabled{opacity:.5}
+main,#login{max-width:1100px;margin:20px auto;padding:0 16px}#login{max-width:360px;margin-top:80px}
+form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
+input,select{padding:9px;border:1.5px solid #bbb;border-radius:8px;font:inherit;min-width:0}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:8px;border-bottom:1px solid #e3dfdc;text-align:left;font-size:.9rem}
+td input:not([type=checkbox]){width:100%;min-width:90px}.ac{display:flex;gap:6px;white-space:nowrap}
+.e,#lm{color:#b3261e}#aviso{position:fixed;bottom:16px;left:16px;background:var(--carbon);color:#fff;padding:0 14px;border-radius:8px}#aviso:not(:empty){padding:10px 14px}
+.sellos{display:flex;gap:10px;margin:10px 0}.sello{width:44px;height:44px;border-radius:50%;border:2px dashed #888}.sello.on{background:var(--oro);border:2px solid var(--oro)}
+</style></head><body>
+<div id="login"><h1>Admin</h1><form id="lf"><label>Correo <input id="em" type="email" autocomplete="username" required></label><label>Contraseña <input id="pw" type="password" autocomplete="current-password" required></label><button>Entrar</button><p id="lm" role="alert"></p></form></div>
+<div id="app" hidden><header><b>Navaja Brava y Aysel Nails</b><nav id="tabs"></nav><button id="salir">Salir</button></header><main id="vista"></main></div>
+<div id="aviso" role="status"></div>
+<script>
+const C=APP_CONFIG,N=C.negocio,$=id=>document.getElementById(id);
+const configurado=C.supabaseUrl.startsWith("https://")&&!C.supabaseUrl.includes("TU-PROYECTO")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("TU_CLAVE");
+if(!configurado){$("lf").hidden=true;$("lm").textContent="Configura la URL y la clave pública de Supabase en config.js para habilitar el panel.";}
+const sb=configurado?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const aviso=t=>{$("aviso").textContent=t;setTimeout(()=>$("aviso").textContent="",3000)};
+const hoy=new Date().toLocaleDateString("en-CA"),tel=t=>{t=String(t).replace(/\D/g,"");return t.length===9?"51"+t:t};
+const TABLAS={
+ servicios:[["categoria","select",["barberia","nails"]],["nombre"],["descripcion"],["precio","number"],["orden","number"],["activo","check"]],
+ equipo:[["nombre"],["especialidad"],["foto"],["orden","number"],["activo","check"]],
+ galeria:[["imagen"],["alt"],["orden","number"],["activo","check"]],
+ testimonios:[["autor"],["texto"],["orden","number"],["activo","check"]]};
+const NUEVO={servicios:{categoria:"barberia",nombre:"Nuevo servicio",precio:0},equipo:{nombre:"Nombre"},galeria:{imagen:"assets/img/foto.webp"},testimonios:{autor:"Cliente",texto:"Texto"}};
+const ETIQ={citas:"Citas",servicios:"Servicios y precios",equipo:"Equipo",galeria:"Galería",testimonios:"Reseñas",fidelidad:"Fidelidad"};
+const V={citas:vCitas,servicios:()=>crud("servicios"),equipo:()=>crud("equipo"),galeria:()=>crud("galeria"),testimonios:()=>crud("testimonios"),fidelidad:vFid};
+
+sb.auth.getSession().then(({data})=>{if(data.session)entrar()});
+$("lf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});error?$("lm").textContent="Correo o contraseña incorrectos.":entrar()};
+$("salir").onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function entrar(){
+ const {data}=await sb.from("admins").select("user_id");
+ if(!data||!data.length){await sb.auth.signOut();$("lm").textContent="Este usuario no tiene permiso de administrador.";return}
+ $("login").hidden=true;$("app").hidden=false;
+ $("tabs").innerHTML=Object.keys(V).map(k=>`<button data-k="${k}">${ETIQ[k]}</button>`).join("");
+ $("tabs").onclick=e=>{const k=e.target.dataset.k;if(k){[...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));V[k]()}};
+ $("tabs").firstChild.click();
+}
+function campo([n,tipo,op],v){
+ const a=`data-c="${n}" aria-label="${n}"`;
+ if(tipo==="check")return `<input type="checkbox" ${a} ${v?"checked":""}>`;
+ if(tipo==="select")return `<select ${a}>${op.map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select>`;
+ return `<input ${a} type="${tipo==="number"?"number":"text"}" value="${esc(v)}">`;
+}
+async function crud(t){
+ const cols=TABLAS[t],{data,error}=await sb.from(t).select("*").order("orden");
+ if(error){$("vista").innerHTML=`<p class="e">${esc(error.message)}</p>`;return}
+ $("vista").innerHTML=`<div class="sc"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th></th></tr></thead><tbody>${data.map(r=>`<tr data-id="${r.id}">${cols.map(c=>`<td>${campo(c,r[c[0]])}</td>`).join("")}<td class="ac"><button data-a="g">Guardar</button><button data-a="x" class="pe">Eliminar</button></td></tr>`).join("")}</tbody></table></div><p><button id="nuevo">+ Agregar</button></p>${t==="equipo"||t==="galeria"?"<p>Las imágenes van en la carpeta <b>assets/img</b> (formato webp). Escribe aquí su ruta, por ejemplo assets/img/foto1.webp</p>":""}`;
+ $("nuevo").onclick=async()=>{const {error}=await sb.from(t).insert(NUEVO[t]);error?aviso(error.message):crud(t)};
+ $("vista").onclick=async e=>{
+  const a=e.target.dataset.a,tr=e.target.closest("tr");if(!a||!tr)return;
+  if(a==="x"){if(!confirm("¿Eliminar este registro?"))return;const {error}=await sb.from(t).delete().eq("id",tr.dataset.id);error?aviso(error.message):crud(t);return}
+  const o={};cols.forEach(([n,tipo])=>{const i=tr.querySelector(`[data-c="${n}"]`);o[n]=tipo==="check"?i.checked:tipo==="number"?(i.value===""?null:+i.value):i.value});
+  const {error}=await sb.from(t).update(o).eq("id",tr.dataset.id);aviso(error?error.message:"Guardado");
+ };
+}
+function vCitas(){
+ $("vista").innerHTML=`<label>Fecha <input type="date" id="fc" value="${hoy}"></label><div id="lc" class="sc"></div>`;
+ const cargar=async()=>{
+  const {data,error}=await sb.from("citas").select("*").eq("fecha",$("fc").value).order("hora");
+  $("lc").innerHTML=error?`<p class="e">${esc(error.message)}</p>`:!data.length?"<p>Sin citas este día.</p>":`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Estado</th><th></th></tr></thead><tbody>${data.map(r=>{
+   const m=`Hola ${r.nombre}, te recordamos tu cita en ${N.nombre} el ${r.fecha.split("-").reverse().join("/")} a las ${r.hora} (${r.servicio}). Si necesitas cambiarla, responde este mensaje.`;
+   return `<tr data-id="${r.id}"><td>${esc(r.hora)}</td><td>${esc(r.nombre)}<br><small>${esc(r.telefono)}${r.mensaje?" · "+esc(r.mensaje):""}</small></td><td>${esc(r.servicio)}</td><td>${esc(r.estado)}</td><td class="ac"><button data-e="confirmada">Confirmar</button><button data-e="cancelada" class="pe">Cancelar</button><a href="https://wa.me/${tel(r.telefono)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Recordar</a></td></tr>`}).join("")}</tbody></table>`;
+ };
+ $("fc").onchange=cargar;
+ $("lc").onclick=async e=>{const s=e.target.dataset.e,tr=e.target.closest("tr");if(!s||!tr)return;const {error}=await sb.from("citas").update({estado:s}).eq("id",tr.dataset.id);error?aviso(error.message):cargar()};
+ cargar();
+}
+function vFid(){
+ $("vista").innerHTML=`<form id="bf"><label>Teléfono del cliente <input id="bt" inputmode="tel" required></label><button>Buscar</button></form><div id="cl"></div>`;
+ $("bf").onsubmit=e=>{e.preventDefault();buscar($("bt").value.replace(/\D/g,""))};
+}
+async function buscar(t){
+ const {data,error}=await sb.from("clientes").select("*").eq("telefono",t).maybeSingle(),M=C.sellosMeta||4;
+ if(error){aviso(error.message);return}
+ if(!data){$("cl").innerHTML=`<p>No existe. Registrar cliente nuevo:</p><form id="nf"><label>Nombre <input id="nn" required></label><label>Cumpleaños <input id="nc" type="date"></label><button>Registrar</button></form>`;
+  $("nf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("clientes").insert({nombre:$("nn").value,telefono:t,cumpleanos:$("nc").value||null});error?aviso(error.message):buscar(t)};return}
+ const pts=Array.from({length:M},(_,i)=>`<span class="sello${i<data.sellos?" on":""}"></span>`).join("");
+ $("cl").innerHTML=`<h2>${esc(data.nombre)}</h2><p>Celular: ${esc(data.telefono)}${data.cumpleanos?" · Cumpleaños: "+data.cumpleanos.split("-").reverse().join("/"):""}</p><div class="sellos">${pts}</div><p>${data.sellos} de ${M} sellos${data.sellos>=M?" · Cartilla completa: entrega el premio y reinicia.":""}</p><button id="mas" ${data.sellos>=M?"disabled":""}>Registrar sello</button> <button id="cero" class="pe">Reiniciar cartilla</button>`;
+ const set=async n=>{const {error}=await sb.from("clientes").update({sellos:n}).eq("id",data.id);error?aviso(error.message):buscar(t)};
+ $("mas").onclick=()=>set(data.sellos+1);$("cero").onclick=()=>confirm("¿Reiniciar la cartilla?")&&set(0);
+}
+</script></body></html>
