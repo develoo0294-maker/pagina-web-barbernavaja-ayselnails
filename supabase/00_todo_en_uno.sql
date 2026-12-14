@@ -159,6 +159,10 @@ grant select on public.servicios, public.equipo, public.galeria, public.testimon
 grant insert, update, delete on public.servicios, public.equipo, public.galeria, public.testimonios to authenticated;
 grant select, insert, update, delete on public.citas, public.clientes, public.perfiles to authenticated;
 grant select on public.admins to authenticated;
+-- Los INSERT con columnas identity también necesitan permiso sobre sus secuencias.
+grant usage, select on sequence public.servicios_id_seq, public.equipo_id_seq,
+  public.galeria_id_seq, public.testimonios_id_seq, public.citas_id_seq,
+  public.clientes_id_seq to authenticated;
 
 grant execute on function public.es_admin()                 to anon, authenticated;
 grant execute on function public.horas_ocupadas(date, int) to anon, authenticated;

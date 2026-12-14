@@ -310,6 +310,7 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(2
 <script src="config.js"></script>
 </head>
 <body>
+<div id="syncAviso" role="status" hidden style="position:fixed;z-index:50;top:12px;left:12px;right:12px;max-width:760px;margin:auto;padding:12px 16px;border:1px solid #b3261e;border-radius:10px;background:#fff3f1;color:#7a1b12;box-shadow:0 4px 18px #0002">No se pudieron cargar los datos actualizados. Se muestran datos de respaldo; vuelve a intentarlo más tarde.</div>
 <div id="precarga" aria-hidden="true"><div class="pc-in"><div class="pc-logos"><img src="assets/logo-navaja-brava.webp?v=3" alt="" width="150" height="150" fetchpriority="high"><img src="assets/logo-aysel-nails.webp?v=3" alt="" width="150" height="150" fetchpriority="high"></div><div class="pc-barra"><i></i></div></div></div>
 <script>
 /* Pantalla de carga: se quita cuando la página, las letras y los logos del inicio están listos (mínimo 1,2 s, máximo 3,5 s) */
@@ -549,12 +550,14 @@ let GALERIA=[];const REAL={equipo:false,galeria:false};
 if(sb){try{
   const q=t=>sb.from(t).select("*").eq("activo",true).order("orden",{ascending:true});
   const [s,e,t,g]=await Promise.all(["servicios","equipo","testimonios","galeria"].map(q));
+  const fallos=[["servicios",s],["equipo",e],["reseñas",t],["galería",g]].filter(([,r])=>r.error);
+  if(fallos.length){console.warn("Falló la sincronización con Supabase:",fallos);const avisoSync=document.getElementById("syncAviso");avisoSync.hidden=false;avisoSync.textContent="No se pudieron actualizar "+fallos.map(([n])=>n).join(", ")+". Se muestran datos disponibles de respaldo."}
   const sOk=(s.data||[]).filter(r=>!/^nuevo servicio$/i.test((r.nombre||"").trim()));
-  if(sOk.length){SERVICIOS.barber.length=0;SERVICIOS.nails.length=0;sOk.forEach(r=>(r.categoria==="barberia"?SERVICIOS.barber:SERVICIOS.nails).push([r.nombre,r.descripcion||"",r.precio]));}
+  if(!s.error){SERVICIOS.barber.length=0;SERVICIOS.nails.length=0;sOk.forEach(r=>(r.categoria==="barberia"?SERVICIOS.barber:SERVICIOS.nails).push([r.nombre,r.descripcion||"",r.precio]));}
   const eqOk=(e.data||[]).filter(r=>r.nombre&&!/^(nombre|nuevo integrante|nombre apellido)$/i.test(r.nombre.trim()));
   if(eqOk.length){REAL.equipo=true;EQUIPO.length=0;eqOk.forEach(r=>EQUIPO.push([r.nombre.trim(),r.especialidad||"",r.foto||""]));}
   const tOk=(t.data||[]).filter(r=>r.texto&&!/^escribe la opini[oó]n$/i.test(r.texto.trim()));
-  if(tOk.length){TESTIMONIOS.length=0;tOk.forEach(r=>TESTIMONIOS.push([r.texto,r.autor]));}
+  if(!t.error){TESTIMONIOS.length=0;tOk.forEach(r=>TESTIMONIOS.push([r.texto,r.autor]));}
   const gOk=(g.data||[]).filter(r=>r.imagen);
   if(gOk.length){REAL.galeria=true;GALERIA=gOk;}
 }catch(err){console.warn("Usando datos de ejemplo",err);}}

@@ -126,17 +126,23 @@ function mostrar(txt,ok){
 }
 function errBD(e){
  console.error(e);const m=String((e&&e.message)||e||"");
- if(/permission denied/i.test(m))mostrar(`<b>Supabase no te deja leer o guardar esto: faltan permisos en la base de datos.</b> Entra a Supabase &gt; SQL Editor &gt; New query, pega todo el contenido de <code>06_permisos.sql</code> y toca Run. Luego recarga esta página.<br><small>Detalle técnico: ${esc(m)}</small>`);
+ if(/permission denied/i.test(m))mostrar(`<b>Supabase no te deja leer o guardar esto: faltan permisos en la base de datos.</b> Ejecuta el archivo <code>supabase/02_fix_admin_writes.sql</code> en Supabase &gt; SQL Editor y recarga la página.<br><small>Detalle técnico: ${esc(m)}</small>`);
  else if(/row-level security/i.test(m))mostrar(`<b>Tu cuenta no tiene permiso de administrador.</b> Agrega tu usuario a la tabla <code>admins</code> en Supabase (Authentication &gt; Users: copia tu User UID y pégalo en Table Editor &gt; admins).<br><small>Detalle técnico: ${esc(m)}</small>`);
- else aviso(m);
+ else mostrar(`<b>Supabase rechazó la operación.</b> No se confirmó ningún cambio. Revisa la conexión y vuelve a intentar.<br><small>Detalle técnico: ${esc(m)}</small>`);
+}
+async function actualizar(tabla,cambios,filtro){
+ const {data,error}=await sb.from(tabla).update(cambios).match(filtro).select("id").maybeSingle();
+ if(error){errBD(error);return false}
+ if(!data){mostrar("<b>No se guardó ningún cambio.</b> Supabase no encontró el registro o tu cuenta no tiene permiso para modificarlo.");return false}
+ return true;
 }
 function falloFoto(err,previo){
  console.error("Fotos:",err);
  const m=String((err&&err.message)||err||"Error desconocido"),st=err&&(err.statusCode||err.status);
  let txt;
  if(/permission denied for (table|schema)/i.test(m))return errBD(err);
- if(/bucket/i.test(m)&&/not found/i.test(m)||st==404)txt="<b>Falta crear el espacio de fotos en Supabase.</b> Entra a Supabase &gt; SQL Editor &gt; New query, pega el contenido de <code>04_fotos.sql</code> y toca Run. Luego vuelve a intentar.";
- else if(/row-level security|policy|unauthori|not authori|permission|forbidden/i.test(m)||st==401||st==403)txt="<b>Supabase no te deja subir.</b> O faltan los permisos de <code>04_fotos.sql</code> (ejecútalo en SQL Editor), o la cuenta con la que entraste no está en la tabla <code>admins</code>.";
+ if(/bucket/i.test(m)&&/not found/i.test(m)||st==404)txt="<b>Falta crear el espacio de fotos en Supabase.</b> El bucket requerido es <code>fotos</code>. Créalo en Storage antes de volver a intentar.";
+ else if(/row-level security|policy|unauthori|not authori|permission|forbidden/i.test(m)||st==401||st==403)txt="<b>Supabase no te deja subir.</b> Revisa las políticas de Storage del bucket <code>fotos</code> y confirma que tu usuario está en la tabla <code>admins</code>.";
  else if(/mime|type/i.test(m))txt="<b>Ese tipo de archivo no está permitido.</b> Usa una foto JPG, PNG o WebP.";
  else if(/size|large|payload|exceed/i.test(m)||st==413)txt="<b>La foto pesa demasiado.</b> Prueba con otra más liviana.";
  else txt=`<b>No se pudo subir la foto.</b>`;
@@ -169,11 +175,11 @@ async function crud(t){
  const guardar=async tr=>{
   if(t==="servicios"&&!tr.querySelector('[data-c="nombre"]').value.trim()){aviso("Escribe un nombre");return false}
   const o={};cols.forEach(([n,tipo])=>{const i=tr.querySelector(`[data-c="${n}"]`);o[n]=tipo==="check"?i.checked:tipo==="number"?(i.value===""?null:+i.value):i.value});
-  const {error}=await sb.from(t).update(o).eq("id",tr.dataset.id);if(error)errBD(error);else{const v=tr.querySelector('[data-c="activo"]');aviso(v&&!v.checked?"Guardado, pero está OCULTO: marca \"Visible en la página\" y guarda otra vez.":"Guardado ✓")}return !error;
+  const ok=await actualizar(t,o,{id:tr.dataset.id});if(ok){const v=tr.querySelector('[data-c="activo"]');aviso(v&&!v.checked?"Guardado, pero está OCULTO: marca \"Visible en la página\" y guarda otra vez.":"Guardado ✓")}return ok;
  };
  $("vista").onclick=async e=>{
   const a=e.target.dataset.a,tr=e.target.closest("tr");if(!a||!tr)return;
-  if(a==="x"){if(!confirm("¿Eliminar este registro?"))return;const f=tr.querySelector('[data-c="foto"],[data-c="imagen"]'),url=f&&f.value;const {error}=await sb.from(t).delete().eq("id",tr.dataset.id);if(error)errBD(error);else{quitarFoto(url);crud(t)}return}
+  if(a==="x"){if(!confirm("¿Eliminar este registro?"))return;const f=tr.querySelector('[data-c="foto"],[data-c="imagen"]'),url=f&&f.value,{data,error}=await sb.from(t).delete().eq("id",tr.dataset.id).select("id").maybeSingle();if(error)errBD(error);else if(!data)mostrar("No se eliminó ningún registro: Supabase no encontró el elemento o tu cuenta no tiene permiso.");else{quitarFoto(url);crud(t)}return}
   guardar(tr);
  };
  $("vista").onchange=async e=>{
@@ -208,7 +214,7 @@ function vCitas(){
    return `<tr data-id="${r.id}"><td data-label="Hora"><b>${esc(r.hora)}</b></td><td data-label="Cliente"><div>${esc(r.nombre)}<br><small><a href="tel:${esc(r.telefono)}">${esc(r.telefono)}</a>${r.mensaje?" · "+esc(r.mensaje):""}</small></div></td><td data-label="Servicio">${esc(r.servicio)}</td><td data-label="Estado"><span class="badge b-${esc(r.estado)}">${esc(r.estado)}</span></td><td class="ac">${r.estado!=="confirmada"?'<button data-e="confirmada" class="ok">Confirmar</button>':""}${r.estado!=="cancelada"?'<button data-e="cancelada" class="pe">Cancelar</button>':""}<a href="https://wa.me/${tel(r.telefono)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Recordar</a></td></tr>`}).join("")}</tbody></table>`;
  };
  $("fc").onchange=()=>{if($("fc").value){dia=$("fc").value;cargar()}};$("dAnt").onclick=()=>mover(-1);$("dSig").onclick=()=>mover(1);$("dHoy").onclick=()=>{dia=hoy;cargar()};
- $("lc").onclick=async e=>{const s=e.target.dataset.e,tr=e.target.closest("tr");if(!s||!tr)return;if(s==="cancelada"&&!confirm("¿Cancelar esta cita?"))return;const {error}=await sb.from("citas").update({estado:s}).eq("id",tr.dataset.id);error?errBD(error):cargar()};
+ $("lc").onclick=async e=>{const s=e.target.dataset.e,tr=e.target.closest("tr");if(!s||!tr)return;if(s==="cancelada"&&!confirm("¿Cancelar esta cita?"))return;if(await actualizar("citas",{estado:s},{id:tr.dataset.id}))cargar()};
  cargar();
 }
 function vFid(){
@@ -223,8 +229,8 @@ async function buscar(t){
  const pf=data.user_id?null:(await sb.from("perfiles").select("user_id,nombre").eq("telefono",t).maybeSingle()).data;
  const pts=Array.from({length:M},(_,i)=>`<span class="sello${i<data.sellos?" on":""}"></span>`).join("");
  $("cl").innerHTML=`<h2>${esc(data.nombre)}</h2><p>Celular: ${esc(data.telefono)}${data.cumpleanos?" · Cumpleaños: "+data.cumpleanos.split("-").reverse().join("/"):""}</p><div class="sellos">${pts}</div><p>${data.sellos} de ${M} sellos${data.sellos>=M?" · Cartilla completa: entrega el premio y reinicia.":""}</p><button id="mas" class="prim" ${data.sellos>=M?"disabled":""}>+ Sumar un sello</button> <button id="cero" class="pe">Reiniciar cartilla</button>${pf?` <button id="vinc">Vincular con la cuenta de ${esc(pf.nombre)}</button>`:data.user_id?" <small>Cuenta vinculada</small>":""}`;
- const set=async n=>{const {error}=await sb.from("clientes").update({sellos:n}).eq("id",data.id);error?errBD(error):buscar(t)};
+ const set=async n=>{if(await actualizar("clientes",{sellos:n},{id:data.id}))buscar(t)};
  $("mas").onclick=()=>set(data.sellos+1);$("cero").onclick=()=>confirm("¿Reiniciar la cartilla?")&&set(0);
- if(pf)$("vinc").onclick=async()=>{const {error}=await sb.from("clientes").update({user_id:pf.user_id}).eq("id",data.id);error?errBD(error):buscar(t)};
+ if(pf)$("vinc").onclick=async()=>{if(await actualizar("clientes",{user_id:pf.user_id},{id:data.id}))buscar(t)};
 }
 </script></body></html>
