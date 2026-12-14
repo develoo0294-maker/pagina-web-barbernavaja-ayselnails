@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Diagnóstico de conexión</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f3f1ef;color:#221c1d}
+main{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin-top:1.8em}
+.f{background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0;border-left:6px solid #bbb}
+.ok{border-color:#1b6b34}.mal{border-color:#c0392b;background:#fdeceb}.av{border-color:#c69c53}
+small{color:#4d4344}code{background:#eee;padding:1px 5px;border-radius:4px;word-break:break-all}
+button,input{font:inherit;padding:10px 14px;border-radius:8px;border:1.5px solid #c69c53;margin:3px 0}
+button{background:#c69c53;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Diagnóstico de conexión</h1>
+<p>Revisa paso a paso si la página se conecta con Supabase y qué falta. No guarda nada.</p>
+<button id="go">1. Revisar conexión</button>
+<div id="out"></div>
+<h2>2. Probar escritura y fotos</h2>
+<p>Entra con tu cuenta de administrador. Se hace una prueba pequeña y se borra sola.</p>
+<form id="lf"><input id="em" type="email" placeholder="Correo" autocomplete="username" required> <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password" required> <button>Entrar y probar</button></form>
+<div id="out2"></div>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const C=window.APP_CONFIG||{},$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function add(box,estado,titulo,detalle){$(box).insertAdjacentHTML("beforeend",`<div class="f ${estado}"><b>${estado==="ok"?"✓":estado==="mal"?"✗":"!"} ${titulo}</b>${detalle?`<br><small>${detalle}</small>`:""}</div>`)}
+function consejo(st,j,err){
+  const m=String((j&&(j.message||j.msg||j.error_description))||(err&&err.message)||""),c=(j&&j.code)||(err&&err.code)||"";
+  if(c==="PGRST205"||/schema cache/i.test(m))return "Supabase todavía no «ve» las tablas nuevas. En SQL Editor ejecuta <code>notify pgrst, 'reload schema';</code> y vuelve a probar. Si sigue igual, en Project Settings &gt; API revisa que la Data API esté activada y que el esquema <code>public</code> esté expuesto.";
+  if(c==="42501"||/permission denied/i.test(m))return "Faltan permisos: vuelve a ejecutar <code>00_todo_en_uno.sql</code> completo (la Parte 5 los da).";
+  if(st===401||/api key|jwt|apikey/i.test(m))return "Supabase rechaza la clave. Copia la «Publishable key» de Project Settings &gt; API Keys en <code>config.js</code>.";
+  if(st===404)return "No se encontró la tabla o el proyecto. Revisa el URL de <code>config.js</code> y que <code>00_todo_en_uno.sql</code> se ejecutó sin errores.";
+  if(st>=500)return "Supabase tiene un problema o el proyecto está pausado (los proyectos gratis se pausan tras una semana sin uso). Revisa el panel de Supabase.";
+  return "Respuesta inesperada: "+esc(JSON.stringify(j||m)).slice(0,240);
+}
+async function rest(path){
+  const r=await fetch(`${C.supabaseUrl}/rest/v1/${path}`,{headers:{apikey:C.supabaseAnonKey}});
+  let j=null;try{j=await r.json()}catch{}
+  return {st:r.status,j};
+}
+$("go").onclick=async()=>{
+  $("out").innerHTML="";
+  const okCfg=C.supabaseUrl&&/supabase\.co/.test(C.supabaseUrl)&&C.supabaseAnonKey&&!/TU-PROYECTO/.test(C.supabaseUrl);
+  add("out",okCfg?"ok":"mal","config.js tiene URL y clave",okCfg?`Proyecto: <code>${esc(C.supabaseUrl)}</code>`:"Falta el URL o la clave en <code>config.js</code>.");
+  if(!okCfg)return;
+  add("out",window.supabase?"ok":"mal","Se cargó la librería de Supabase",window.supabase?"":"No cargó desde cdn.jsdelivr.net. Algo la bloquea: en Brave, toca el escudo y desactiva los escudos para este sitio; revisa también tu internet.");
+  try{
+    const r=await fetch(C.supabaseUrl+"/auth/v1/health",{headers:{apikey:C.supabaseAnonKey}});
+    add("out",r.ok?"ok":"mal","Se llega al servidor de Supabase","Respuesta "+r.status+(r.ok?"":". "+consejo(r.status,null)));
+  }catch(e){
+    add("out","mal","No se llega a Supabase","Algo bloquea la conexión: un bloqueador de anuncios o los escudos de Brave, la red, o el proyecto está pausado. Prueba abrir <code>"+esc(C.supabaseUrl)+"/auth/v1/health</code> en otra pestaña.");
+    return;
+  }
+  for(const t of ["servicios","equipo","galeria","testimonios"]){
+    try{
+      const {st,j}=await rest(`${t}?select=id&limit=100`);
+      if(st===200)add("out","ok",`Tabla «${t}»: se puede leer`,`${j.length} registro(s) visible(s) al público.`+(t==="equipo"&&!j.length?" (Si agregaste a alguien, revisa que tenga marcado «Visible en la página».)":""));
+      else add("out","mal",`Tabla «${t}»: no se puede leer`,consejo(st,j));
+    }catch(e){add("out","mal",`Tabla «${t}»`,esc(e.message))}
+  }
+};
+$("lf").onsubmit=async e=>{
+  e.preventDefault();$("out2").innerHTML="";
+  if(!window.supabase){add("out2","mal","No cargó la librería de Supabase","Pulsa antes «1. Revisar conexión» y mira el aviso.");return}
+  const sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+  const {error}=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+  if(error){add("out2","mal","No se pudo iniciar sesión",esc(error.message)+". Revisa el correo y la contraseña del usuario creado en Authentication &gt; Users.");return}
+  add("out2","ok","Inicio de sesión correcto");
+  const {data:adm,error:e1}=await sb.rpc("es_admin");
+  if(e1){add("out2","mal","No se pudo comprobar si eres administrador",consejo(0,null,e1));return}
+  add("out2",adm?"ok":"mal","Tu cuenta "+(adm?"es":"NO es")+" administrador",adm?"":"El correo con el que entraste no está en la tabla <code>admins</code>. Cambia el correo en la Parte 8 de <code>00_todo_en_uno.sql</code> y ejecútala.");
+  if(!adm)return;
+  const ins=await sb.from("equipo").insert({nombre:"__prueba__",activo:false}).select("id").single();
+  if(ins.error)add("out2","mal","No se pudo guardar en la base",consejo(0,null,ins.error)+"<br>Detalle: "+esc(ins.error.message));
+  else{await sb.from("equipo").delete().eq("id",ins.data.id);add("out2","ok","Se puede guardar y borrar en la base de datos")}
+  const png=Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="),c=>c.charCodeAt(0));
+  const ruta="prueba/"+Date.now()+".png";
+  const up=await sb.storage.from("fotos").upload(ruta,new Blob([png],{type:"image/png"}),{contentType:"image/png"});
+  if(up.error)add("out2","mal","No se pudo subir una foto de prueba","Detalle: "+esc(up.error.message)+"<br>"+(/bucket/i.test(up.error.message)?"Falta el espacio «fotos»: ejecuta <code>00_todo_en_uno.sql</code>.":"Ejecuta de nuevo <code>00_todo_en_uno.sql</code> (Partes 5 y 6)."));
+  else{await sb.storage.from("fotos").remove([ruta]);add("out2","ok","Las fotos se pueden subir","Si en el admin sigue fallando, el problema es el archivo de la foto: copia el «Detalle técnico» que aparezca y mándamelo.")}
+  await sb.auth.signOut();
+};
+</script>
+</body>
+</html>

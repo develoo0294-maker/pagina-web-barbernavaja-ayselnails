@@ -210,6 +210,9 @@ insert into public.admins (user_id)
 select id from auth.users where lower(email) = lower('PON_AQUI_TU_CORREO@ejemplo.com')
 on conflict do nothing;
 
+-- Avisa a Supabase de que las tablas cambiaron (si no, la API puede no «verlas»)
+notify pgrst, 'reload schema';
+
 -- ---------- COMPROBACIÓN (debe salir: administradores 1, servicios 21, y los tres "true") ----------
 select
   (select count(*) from public.admins)    as administradores,

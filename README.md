@@ -22,6 +22,7 @@ El flujo revisa cada 10 minutos las citas confirmadas y envía una confirmación
 
 - `index.html`: sitio público, formulario de citas y cuenta de cliente.
 - `admin.html`: panel para administrar citas, servicios, equipo, galería, testimonios y fidelidad.
+- `diagnostico.html`: página para revisar la conexión con Supabase paso a paso (`/diagnostico.html`).
 - `config.js`: datos del negocio y configuración pública de Supabase.
 - `supabase/00_todo_en_uno.sql`: toda la base de datos (tablas, seguridad, permisos, espacio de fotos y datos iniciales). Se puede volver a ejecutar para rehacerla.
 - `assets/`: logos y favicon.
