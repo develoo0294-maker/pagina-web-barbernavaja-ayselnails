@@ -82,8 +82,9 @@ sb.auth.getSession().then(({data})=>{if(data.session)entrar()});
 $("lf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});error?$("lm").textContent="Correo o contraseña incorrectos.":entrar()};
 $("salir").onclick=async()=>{await sb.auth.signOut();location.reload()};
 async function entrar(){
- const {data}=await sb.from("admins").select("user_id");
- if(!data||!data.length){await sb.auth.signOut();$("lm").textContent="Este usuario no tiene permiso de administrador.";return}
+ const {data,error}=await sb.from("admins").select("user_id");
+ if(error){await sb.auth.signOut();$("lm").textContent="No se pudo comprobar tu cuenta: "+error.message+". Si dice \"schema cache\" o \"permission denied\", ejecuta en Supabase: notify pgrst, 'reload schema'; (y si sigue, abre /diagnostico.html).";return}
+ if(!data.length){await sb.auth.signOut();$("lm").textContent="Este correo no está en la tabla admins de Supabase. Abre /diagnostico.html para ver el motivo.";return}
  $("login").hidden=true;$("app").hidden=false;
  $("tabs").innerHTML=Object.keys(V).map(k=>`<button data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${ETIQ[k]}</button>`).join("");
  $("tabs").onclick=e=>{const b=e.target.closest("button"),k=b&&b.dataset.k;if(k){[...$("tabs").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));$("tit").textContent=TIT[k];$("hint").textContent=AYUDA[k];$("vista").onclick=null;$("vista").onchange=null;V[k]();scrollTo(0,0)}};
