@@ -184,7 +184,7 @@ async function crud(t){
     for(const file of fs){aviso(`Subiendo foto ${n+1} de ${fs.length}…`);const url=await subir(file,"galeria");const {error}=await sb.from("galeria").insert({imagen:url,orden:++mx});if(error)throw error;n++}
     await crud("galeria");aviso(n===1?"Foto agregada ✓":`${n} fotos agregadas ✓`);return;
    }
-   if(f.dataset.up){
+   if(f.hasAttribute("data-up")){
     const file=f.files[0],tr=f.closest("tr");if(!file)return;aviso("Subiendo foto…");
     const campoImg=tr.querySelector('[data-c="foto"],[data-c="imagen"]'),vieja=campoImg.value;
     campoImg.value=await subir(file,t);
