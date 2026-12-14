@@ -380,9 +380,10 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(2
       </ul>
     </div>
     <div class="rev">
-      <div class="cartilla"><b>Tu cartilla de sellos</b>
-        <div id="sellos" role="img" aria-label="Ejemplo de cartilla con 2 de 4 sellos"></div>
-        <small>Ejemplo: 2 de 4 sellos</small></div>
+      <div class="cartilla"><b id="cartTit">Tu cartilla de sellos</b>
+        <div id="sellos" role="img" aria-label="Ejemplo de cartilla de sellos"></div>
+        <small id="cartTxt">Ejemplo de cartilla</small>
+        <button class="btn btn-oro" id="cartBtn" type="button" style="margin-top:12px" hidden>Ingresar para ver mi cartilla</button></div>
       <div class="promo" id="promoAmigo">
         <h3>Ven con un amigo</h3>
         <p>Si te faltan 2 sellos para completar tu cartilla y vienes con un amigo, se completan al instante y los dos se llevan una limpieza facial gratis. Tu amigo se registra y empieza con 1 sello. Hasta el 15/12/2026.</p>
@@ -691,12 +692,11 @@ $("form").addEventListener("submit",async e=>{
   const {error}=await sb.from("citas").insert({nombre:v.nombre,telefono:t9(v.tel),servicio:v.servicio,fecha:v.fecha,hora:v.hora,mensaje:v.msg||null});
   bt.disabled=false;
   if(error){rs.textContent=/horario lleno/i.test(error.message||"")?"Ese horario se acaba de llenar. Elige otra hora.":"No pudimos guardar tu cita. Inténtalo de nuevo o escríbenos por WhatsApp.";rs.style.color="#b3261e";if(/horario lleno/i.test(error.message||""))$("fecha").dispatchEvent(new Event("change"));return;}
+  LS.set("nb_tel",t9(v.tel));LS.set("nb_nom",v.nombre);
   rs.innerHTML=`Cita registrada para el ${d}/${m}/${y} a las ${v.hora}. Te avisaremos por WhatsApp cuando la confirmemos. <a href="${wa(texto)}" target="_blank" rel="noopener">Avisar también por WhatsApp</a>`;rs.style.color="#2e7d32";
 });
 
 /* ===== Fidelidad: cartilla de ejemplo y promo con fecha de fin ===== */
-const SELLOS={total:APP_CONFIG.sellosMeta||4,ganados:2};
-$("sellos").innerHTML=Array.from({length:SELLOS.total},(_,i)=>`<span class="sello${i<SELLOS.ganados?" on":""}"></span>`).join("");
 if(new Date()>new Date(NEGOCIO.promoFin+"T23:59:59"))$("promoAmigo").hidden=true;
 
 /* ===== Cambiar o cancelar cita (por WhatsApp) ===== */
@@ -716,8 +716,11 @@ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fm=x=>x.split("-").reverse().join("/");
 let user=null,perfil=null,reintento=false;
 const cu=$("cuenta"),cc=$("cCont");
+const LS={get:k=>{try{return localStorage.getItem(k)||""}catch{return ""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+if(!$("tel").value)$("tel").value=LS.get("nb_tel");
+if(!$("nombre").value)$("nombre").value=LS.get("nb_nom");
 const aviso=(x,ok)=>{$("cAviso").textContent=x||"";$("cAviso").style.color=ok?"#2e7d32":"#b3261e";};
-function abrirCuenta(msg){aviso(msg,true);user?vistaCuenta():vistaAuth("entrar");cu.hidden=false;$("cCerrar").focus();}
+function abrirCuenta(msg){aviso(msg,true);user?vistaCuenta():vistaAuth("entrar");cu.hidden=false;const a=$("ap");(a&&$("at").value?a:$("at")||$("cCerrar")).focus();}
 function cerrarCuenta(){cu.hidden=true;reintento=false;}
 function vistaAuth(m){
   const c=m==="crear";
@@ -728,14 +731,15 @@ function vistaAuth(m){
   <div><label for="ap">Contraseña</label><input id="ap" type="password" autocomplete="${c?"new-password":"current-password"}" placeholder="Mínimo 6 caracteres"></div>
   <button class="btn btn-oro" type="submit">${c?"Crear cuenta":"Ingresar"}</button></form>
   <p style="font-size:.85rem;color:var(--suave);margin-top:10px">Solo necesitas cuenta para agendar. ¿Olvidaste tu contraseña? Escríbenos por WhatsApp.</p>`;
+  const g=LS.get("nb_tel");if(g&&$("at"))$("at").value=g;
 }
 async function vistaCuenta(){
   $("cTit").textContent="Mi cuenta"; cc.innerHTML="<p>Cargando…</p>";
-  const [c,s]=await Promise.all([sb.from("citas").select("*").gte("fecha",hoy).neq("estado","cancelada").order("fecha").order("hora"),sb.from("clientes").select("sellos").maybeSingle()]);
-  const M=APP_CONFIG.sellosMeta||4,n=s.data?s.data.sellos:null;
+  const [c,s]=await Promise.all([sb.from("citas").select("*").eq("user_id",user.id).gte("fecha",hoy).neq("estado","cancelada").order("fecha").order("hora"),sb.from("clientes").select("sellos").eq("user_id",user.id).maybeSingle()]);
+  const M=APP_CONFIG.sellosMeta||4,n=s.data?s.data.sellos:null;cartilla(n);
   cc.innerHTML=`<p>Hola, <b>${perfil?esc(perfil.nombre):"cliente"}</b>.</p><h3>Mis próximas citas</h3>`+
   (c.data&&c.data.length?c.data.map(r=>`<div class="svc"><b>${fm(r.fecha)} · ${esc(r.hora)}</b><small>${esc(r.servicio)} · ${esc(r.estado)}</small> <button class="btn" style="padding:4px 12px;border-color:var(--rojo);color:var(--rojo)" data-x="${r.id}">Cancelar</button></div>`).join(""):"<p>No tienes citas próximas.</p>")+
-  `<h3 style="margin-top:14px">Mi cartilla de sellos</h3>`+(n===null?"<p>Aún no está vinculada. Pídenos en el local que la vinculemos a tu cuenta.</p>":`<div style="display:flex;gap:10px;margin:8px 0">${Array.from({length:M},(_,i)=>`<span class="sello${i<n?" on":""}"></span>`).join("")}</div><p>${n} de ${M} sellos</p>`)+
+  `<h3 style="margin-top:14px">Mi cartilla de sellos</h3>`+(n===null?"<p>Aún no está vinculada. Pídenos en el local que la vinculemos a tu cuenta.</p>":`<div style="display:flex;gap:10px;margin:8px 0">${Array.from({length:M},(_,i)=>`<span class="sello${i<n?" on":""}"></span>`).join("")}</div><p>${n} de ${M} sellos${n>=M?" · ¡Completaste tu cartilla! Pide tu premio en el local.":" · te faltan "+(M-n)+" para tu premio"}</p>`)+
   `<button class="btn btn-oro" id="salir" type="button" style="margin-top:14px">Cerrar sesión</button>`;
 }
 async function cancelar(id){
@@ -758,17 +762,36 @@ if(sb){
     if(p.length<6)return aviso("La contraseña debe tener al menos 6 caracteres.");
     const r=crear?await sb.auth.signUp({email:mail(t),password:p,options:{data:{nombre:n,telefono:t}}}):await sb.auth.signInWithPassword({email:mail(t),password:p});
     if(r.error)return aviso(crear?"Ese celular ya tiene cuenta. Prueba ingresar.":"Celular o contraseña incorrectos.");
+    LS.set("nb_tel",t);if(crear)LS.set("nb_nom",n);
     if(!r.data.session)aviso("Cuenta creada. Ahora ingresa con tu celular y contraseña.",true);
   });
   sb.auth.onAuthStateChange((_,ses)=>setTimeout(async()=>{
     user=ses?ses.user:null;perfil=null;
-    if(user){const {data}=await sb.from("perfiles").select("nombre,telefono").maybeSingle();perfil=data;
-      if(perfil){if(!$("nombre").value)$("nombre").value=perfil.nombre;if(!$("tel").value)$("tel").value=perfil.telefono||"";}}
+    if(user){const {data}=await sb.from("perfiles").select("nombre,telefono").eq("user_id",user.id).maybeSingle();perfil=data;
+      if(perfil){if(!$("nombre").value)$("nombre").value=perfil.nombre;if(!$("tel").value)$("tel").value=perfil.telefono||"";
+        if(perfil.telefono)LS.set("nb_tel",perfil.telefono);LS.set("nb_nom",perfil.nombre);}
+      const cl=await sb.from("clientes").select("sellos").eq("user_id",user.id).maybeSingle();cartilla(cl.data?cl.data.sellos:null);}
+    else cartilla();
     $("btnCuenta").textContent=user?"Mi cuenta":"Ingresar";
     if(!cu.hidden)user?vistaCuenta():vistaAuth("entrar");
     if(user&&reintento){reintento=false;cerrarCuenta();$("form").requestSubmit();}
   },0));
 }
+
+/* ===== Cartilla de sellos: ejemplo si no hay sesión, real si la hay ===== */
+function cartilla(n){
+  const M=APP_CONFIG.sellosMeta||4,ses=!!user,g=ses?(n||0):Math.min(2,M);
+  $("sellos").innerHTML=Array.from({length:M},(_,i)=>`<span class="sello${i<g?" on":""}"></span>`).join("");
+  let tx;
+  if(!ses)tx=`Ejemplo: ${g} de ${M} sellos. Ingresa para ver la tuya.`;
+  else if(n==null||n===undefined)tx="Aún no tenemos tu cartilla. Escríbenos por WhatsApp y la activamos.";
+  else tx=n>=M?"¡Completaste tu cartilla! Pide tu premio en el local.":`${n} de ${M} sellos. Te faltan ${M-n} para tu premio.`;
+  $("cartTit").textContent=ses&&perfil?"Cartilla de "+perfil.nombre:"Tu cartilla de sellos";
+  $("cartTxt").textContent=tx;$("sellos").setAttribute("aria-label",tx);
+  $("cartBtn").textContent=ses?"Ver mi cuenta":"Ingresar para ver mi cartilla";
+}
+$("cartBtn").hidden=!sb;$("cartBtn").onclick=()=>abrirCuenta();
+cartilla();
 
 /* ===== Horarios del día: llenos (Supabase) y ya pasados (si es hoy) ===== */
 $("fecha").addEventListener("change",async()=>{
