@@ -9,8 +9,17 @@
 <meta name="description" content="Barbería Navaja Brava y salón de uñas Aysel Nails en Ventanilla: cortes, barba, manicure, uñas y nail art. Reserva por WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Navaja Brava y Aysel Nails | Barbería y salón de uñas">
-<meta property="og:description" content="Dos mundos en un mismo lugar. Reserva tu cita hoy.">
-<meta property="og:image" content="https://via.placeholder.com/1200x630">
+<meta property="og:description" content="Corte y uñas, en el mismo local. Av. La Playa, Ventanilla. Reserva tu cita.">
+<meta property="og:url" content="https://pagina-web-barbernavaja-ayselnails.develoo0294.workers.dev/">
+<meta property="og:locale" content="es_PE">
+<meta property="og:image" content="https://pagina-web-barbernavaja-ayselnails.develoo0294.workers.dev/assets/og.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logos de Navaja Brava y Aysel Nails">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="assets/logo-navaja-brava.webp?v=3">
+<link rel="preload" as="image" href="assets/logo-aysel-nails.webp?v=3">
+<noscript><style>#precarga{display:none!important}body.cargando{overflow:auto!important}</style></noscript>
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -240,6 +249,24 @@ footer ul{display:flex;gap:22px;justify-content:center;list-style:none;flex-wrap
 @media(hover:hover) and (pointer:fine){.panel:hover::before,.promo:hover::before,.cartilla:hover::before{opacity:1}.btn{will-change:translate}}
 @media(prefers-reduced-motion:reduce){.pal{opacity:1}}
 
+/* ===== Pantalla de carga ===== */
+#precarga{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(100deg,#15120f 0 50%,transparent 50.1%),radial-gradient(120% 100% at 82% 16%,#FF5566 0%,var(--rojo-vivo) 32%,var(--rojo-hondo) 100%);transition:opacity .6s ease-out,transform .7s cubic-bezier(.2,.9,.3,1),filter .6s;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+#precarga::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 49.8%,var(--laton) 49.8% 50.2%,transparent 50.2%);opacity:.7}
+#precarga.listo{opacity:0;transform:scale(1.04);filter:blur(10px);pointer-events:none}
+.pc-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:26px;padding:20px}
+.pc-logos{display:flex;gap:clamp(14px,5vw,40px);align-items:center}
+.pc-logos img{width:clamp(96px,26vw,150px);height:auto;filter:drop-shadow(0 8px 22px rgba(0,0,0,.45));animation:pcLat 1.6s ease-in-out infinite}
+.pc-logos img+img{animation-delay:-.8s}
+.pc-barra{width:min(240px,60vw);height:4px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.pc-barra i{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,var(--laton),var(--laton-claro));transform-origin:0 50%;animation:pcBarra 1.3s cubic-bezier(.3,.7,.2,1) forwards}
+#precarga.listo .pc-barra i{animation:none;transform:scaleX(1)}
+@keyframes pcLat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
+@keyframes pcBarra{from{transform:scaleX(.04)}to{transform:scaleX(.92)}}
+body.cargando{overflow:hidden}
+body.cargando .pal,body.cargando .marcas img,body.cargando .hero::before,body.cargando .btn-oro::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#precarga,#precarga.listo{transition:opacity .25s;transform:none;filter:none}.pc-logos img,.pc-barra i{animation:none}.pc-barra i{transform:scaleX(.6)}}
+@media(prefers-reduced-transparency:reduce){#precarga{background:#15120f}}
+
 /* ===== Tipografía de marca ===== */
 .logo .nb{font-family:var(--vintage);font-weight:400;font-size:1.28em;letter-spacing:.02em;color:var(--laton-claro)}
 .logo .amp{color:#fff;font-weight:400;font-size:.9em}
@@ -283,6 +310,18 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(2
 <script src="config.js"></script>
 </head>
 <body>
+<div id="precarga" aria-hidden="true"><div class="pc-in"><div class="pc-logos"><img src="assets/logo-navaja-brava.webp?v=3" alt="" width="150" height="150" fetchpriority="high"><img src="assets/logo-aysel-nails.webp?v=3" alt="" width="150" height="150" fetchpriority="high"></div><div class="pc-barra"><i></i></div></div></div>
+<script>
+/* Pantalla de carga: se quita cuando la página, las letras y los logos del inicio están listos (mínimo 1,2 s, máximo 3,5 s) */
+(()=>{
+  const t0=performance.now(),p=document.getElementById("precarga");let ya=false;
+  document.body.classList.add("cargando");
+  const fin=()=>{if(ya)return;ya=true;setTimeout(()=>{p.classList.add("listo");document.body.classList.remove("cargando");setTimeout(()=>p.remove(),900)},Math.max(0,1200-(performance.now()-t0)))};
+  const dcl=new Promise(r=>document.readyState!=="loading"?r():document.addEventListener("DOMContentLoaded",r));
+  dcl.then(()=>Promise.all([document.fonts?document.fonts.ready:0,...[...document.querySelectorAll(".marcas img")].map(i=>i.decode?i.decode().catch(()=>{}):0)])).then(fin,fin);
+  setTimeout(fin,3500);
+})();
+</script>
 
 <a class="sr" href="#servicios">Saltar al contenido</a>
 

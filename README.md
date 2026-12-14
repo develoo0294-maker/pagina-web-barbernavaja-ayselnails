@@ -23,6 +23,7 @@ El flujo revisa cada 10 minutos las citas confirmadas y envía una confirmación
 - `config.js`: datos del negocio y configuración pública de Supabase.
 - `supabase/schema.sql`: tablas, políticas RLS, permisos y función de disponibilidad.
 - `supabase/02_cuentas_y_avisos.sql`: migración de cuentas de clientes y avisos.
+- `supabase/06_permisos.sql`: repara el error "permission denied for table" (se puede ejecutar varias veces).
 - `supabase/05_limpiar_pruebas.sql`: borra la foto rota y el integrante "Nombre" de prueba.
 - `supabase/04_fotos.sql`: bucket `fotos` y permisos para que solo el admin suba o borre.
 - `assets/`: logos y favicon.
