@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex">
+<title>Admin | Navaja Brava y Aysel Nails</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<style>
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}button,a,summary{touch-action:manipulation}button{user-select:none;-webkit-user-select:none}body{padding-bottom:env(safe-area-inset-bottom,0px)}
+
+:root{--carbon:#141414;--oro:#C69C53;--rojo:#D62828}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f2f0;color:#221C1D}
+header{background:var(--carbon);color:#F4EFE6;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header b{font-size:1rem}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--carbon);border-top:2px solid var(--oro);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:0;background:transparent;color:#bdb6aa;padding:8px 2px 7px;font-size:.68rem;min-height:56px}
+#tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-pressed=true]{background:#262626;color:var(--oro);box-shadow:inset 0 3px 0 var(--oro)}
+#cab h2{margin:0 0 4px;font-size:1.35rem}#cab p{margin:0 0 14px;color:#6E6263;font-size:.92rem}
+.dia{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.dia strong{flex:1;min-width:150px;text-align:center;text-transform:capitalize}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700}
+.b-pendiente{background:#fff3cd;color:#7a5b00}.b-confirmada{background:#d9f2e0;color:#1b6b34}.b-cancelada{background:#f6d9d6;color:#9b1c13}
+button.ok{background:#1b6b34;border-color:#1b6b34;color:#fff}button.prim{background:var(--oro);color:var(--carbon);font-weight:700}
+.vacio{background:#fff;border:1.5px dashed #c9c2bb;border-radius:12px;padding:28px;text-align:center;color:#6E6263}
+.err-grande{background:#fdeceb;border:2px solid #c0392b;color:#7a1b12;border-radius:12px;padding:14px 16px;margin:0 0 14px;line-height:1.45}.err-grande.ok{background:#e6f5ea;border-color:#1b6b34;color:#124a24}.err-grande button{margin-top:8px}
+.cuenta{color:#6E6263;font-size:.9rem;margin:0 0 10px}
+.lbtn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:.9rem;padding:8px 14px;border-radius:8px;border:1.5px solid var(--oro);background:#fff;color:var(--carbon);cursor:pointer;min-height:44px}
+.lbtn.prim{background:var(--oro);font-weight:700}
+.foto{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mini{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid #d6d0ca;background:#eee}
+.sinf{width:96px;height:96px;display:grid;place-items:center;border:2px dashed #bbb;border-radius:10px;color:#6E6263;font-size:.8rem}
+button,.ac a{font:inherit;padding:8px 14px;border-radius:8px;border:1.5px solid var(--oro);background:#fff;color:var(--carbon);cursor:pointer;text-decoration:none;font-size:.9rem}
+header button{background:transparent;color:#F4EFE6}button[aria-pressed=true]{background:var(--oro);color:var(--carbon)}
+button.pe{border-color:var(--rojo);color:var(--rojo)}button:disabled{opacity:.5}
+main,#login{max-width:1100px;margin:20px auto;padding:0 16px}main{padding-bottom:96px}#login{max-width:360px;margin-top:80px}
+form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
+input,select{padding:9px;border:1.5px solid #bbb;border-radius:8px;font:inherit;min-width:0}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:8px;border-bottom:1px solid #e3dfdc;text-align:left;font-size:.9rem}
+td input:not([type=checkbox]){width:100%;min-width:90px}.ac{display:flex;gap:6px;white-space:nowrap}
+.e,#lm{color:#b3261e}#aviso{position:fixed;bottom:76px;left:16px;z-index:11;background:var(--carbon);color:#fff;padding:0 14px;border-radius:8px}#aviso:not(:empty){padding:10px 14px}
+.sellos{display:flex;gap:10px;margin:10px 0}.sello{width:44px;height:44px;border-radius:50%;border:2px dashed #888}.sello.on{background:var(--oro);border:2px solid var(--oro)}
+.ac a{display:inline-flex;align-items:center;justify-content:center}
+/* ===== Celular: tablas como tarjetas, pestañas con scroll, botones táctiles ===== */
+@media(max-width:700px){
+ header{padding:10px 12px}
+ button,.ac a,input,select{min-height:44px}
+ #tabs button{min-height:56px}
+ input,select{font-size:16px}
+ main{margin:12px auto;padding:0 12px}#login{margin-top:32px}
+ .sc{overflow:visible}
+ table,thead,tbody,tr,td{display:block;width:100%}
+ thead{position:absolute;left:-9999px}
+ tr{background:#fff;border:1px solid #e3dfdc;border-radius:12px;margin-bottom:12px;padding:10px}
+ td{border:0;padding:6px 0;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center}
+ td::before{content:attr(data-label);font-weight:700;font-size:.8rem;color:#6E6263}
+ td.ac{display:flex;flex-wrap:wrap}td.ac::before{display:none}
+ td.ac>*{flex:1 1 40%;text-align:center}
+ td input[type=checkbox]{width:24px;height:24px;min-height:24px}
+ #aviso{left:12px;right:12px;bottom:76px;text-align:center}
+}
+</style></head><body>
+<div id="login"><h1>Admin</h1><form id="lf"><label>Correo <input id="em" type="email" autocomplete="username" required></label><label>Contraseña <input id="pw" type="password" autocomplete="current-password" required></label><button>Entrar</button><p id="lm" role="alert"></p></form></div>
+<div id="app" hidden><header><b>Navaja Brava y Aysel Nails</b><button id="salir">Salir</button></header><main><div id="cab"><h2 id="tit"></h2><p id="hint"></p></div><div id="vista"></div></main><nav id="tabs" aria-label="Secciones"></nav></div>
+<div id="aviso" role="status"></div>
+<script>
+const C=APP_CONFIG,N=C.negocio,sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey),$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tAv;const aviso=t=>{$("aviso").textContent=t;clearTimeout(tAv);tAv=setTimeout(()=>$("aviso").textContent="",3500)};
+const hoy=new Date().toLocaleDateString("en-CA"),tel=t=>{t=String(t).replace(/\D/g,"");return t.length===9?"51"+t:t};
+const TABLAS={
+ servicios:[["categoria","select",["barberia","nails"]],["nombre"],["descripcion"],["precio","number"],["orden","number"],["activo","check"]],
+ equipo:[["nombre"],["especialidad"],["foto","img"],["orden","number"],["activo","check"]],
+ galeria:[["imagen","img"],["alt"],["orden","number"],["activo","check"]],
+ testimonios:[["autor"],["texto"],["orden","number"],["activo","check"]]};
+const NUEVO={servicios:{categoria:"barberia",nombre:"Nuevo servicio",precio:null},equipo:{nombre:"Nuevo integrante"},testimonios:{autor:"Cliente",texto:"Escribe la opinión"}};
+const ETIQ={citas:"Citas",servicios:"Servicios",fidelidad:"Fidelidad",equipo:"Equipo",galeria:"Fotos",testimonios:"Reseñas"};
+const TIT={citas:"Citas del día",servicios:"Servicios y precios",fidelidad:"Cartilla de sellos",equipo:"Equipo",galeria:"Fotos de trabajos",testimonios:"Reseñas de clientes"};
+const AYUDA={citas:"Confirma o cancela cada cita. \"Recordar\" abre WhatsApp con el mensaje listo.",servicios:"Cambia nombre y precio, y toca Guardar en esa tarjeta. Con el precio vacío la página muestra \"Consultar\". Quita la marca de \"Visible\" para ocultar un servicio.",fidelidad:"Busca al cliente por su celular para ver o sumar sellos.",equipo:"Las personas que salen en la página. Toca \"Subir foto\" y elige una de tu galería. Sin nadie visible, esa sección no se muestra.",galeria:"Toca \"+ Agregar fotos\", elige una o varias de tu celular y listo: se suben solas. Sin fotos, esa sección no se muestra.",testimonios:"Opiniones que rotan en la página."};
+const LBL={categoria:"Local",nombre:"Nombre",descripcion:"Descripción",precio:"Precio (S/)",orden:"Posición",activo:"Visible en la página",especialidad:"Especialidad",foto:"Foto",imagen:"Foto",alt:"Descripción corta (opcional)",autor:"Cliente",texto:"Opinión"};
+const CAT={barberia:"Barbería",nails:"Uñas"};
+const IC={citas:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',servicios:'<path d="M6 7a3 3 0 1 0 0 .01M6 17a3 3 0 1 0 0 .01M8.5 8.5L20 19M8.5 15.5L20 5"/>',fidelidad:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.500l6.1-.9z"/>',equipo:'<path d="M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2-2.800M16 5.200a3 3 0 0 1 0 5.600"/>',galeria:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.500h.01"/>',testimonios:'<path d="M4 5h16v11H9l-5 4z"/>'};
+const V={citas:vCitas,servicios:()=>crud("servicios"),equipo:()=>crud("equipo"),galeria:()=>crud("galeria"),testimonios:()=>crud("testimonios"),fidelidad:vFid};
+
+sb.auth.getSession().then(({data})=>{if(data.session)entrar()});
+$("lf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});error?$("lm").textContent="Correo o contraseña incorrectos.":entrar()};
+$("salir").onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function entrar(){
+ const {data,error}=await sb.from("admins").select("user_id");
+ if(error){await sb.auth.signOut();$("lm").textContent="No se pudo comprobar tu cuenta: "+error.message+". Si dice \"schema cache\" o \"permission denied\", ejecuta en Supabase: notify pgrst, 'reload schema'; (y si sigue, abre /diagnostico.html).";return}
+ if(!data.length){await sb.auth.signOut();$("lm").textContent="Este correo no está en la tabla admins de Supabase. Abre /diagnostico.html para ver el motivo.";return}
+ $("login").hidden=true;$("app").hidden=false;
+ $("tabs").innerHTML=Object.keys(V).map(k=>`<button data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${ETIQ[k]}</button>`).join("");
+ $("tabs").onclick=e=>{const b=e.target.closest("button"),k=b&&b.dataset.k;if(k){[...$("tabs").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));$("tit").textContent=TIT[k];$("hint").textContent=AYUDA[k];$("vista").onclick=null;$("vista").onchange=null;V[k]();scrollTo(0,0)}};
+ $("tabs").firstChild.click();
+}
+function campo([n,tipo,op],v){
+ const a=`data-c="${n}" aria-label="${LBL[n]||n}"${n==="precio"?` placeholder="Consultar"`:""}`;
+ if(tipo==="img")return `<div class="foto"><img class="mini" src="${esc(v||"")}" alt="" ${v?"":"hidden"}><span class="sinf" ${v?"hidden":""}>Sin foto</span><label class="lbtn">${v?"Cambiar foto":"Subir foto"}<input type="file" accept="image/*" data-up hidden></label><input type="hidden" ${a} value="${esc(v)}"></div>`;
+ if(tipo==="check")return `<input type="checkbox" ${a} ${v?"checked":""}>`;
+ if(tipo==="select")return `<select ${a}>${op.map(o=>`<option value="${o}" ${o===v?"selected":""}>${CAT[o]||o}</option>`).join("")}</select>`;
+ return `<input ${a} type="${tipo==="number"?"number":"text"}" value="${esc(v)}">`;
+}
+/* ===== Fotos: se reducen en el celular, se pasan a webp y se suben al bucket "fotos" de Supabase ===== */
+async function leerImagen(file){
+ try{return await createImageBitmap(file)}catch{}
+ const u=URL.createObjectURL(file);
+ try{const i=new Image();i.src=u;await i.decode();return i}catch{throw new Error("No se pudo leer esa foto. Prueba con otra (JPG, PNG o WebP).")}finally{setTimeout(()=>URL.revokeObjectURL(u),4000)}
+}
+async function aWebp(file,max){
+ const bmp=await leerImagen(file),w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+ const k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");
+ c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+ const bl=await new Promise(r=>c.toBlob(r,"image/webp",.85));if(!bl)throw new Error("No se pudo preparar la foto.");return bl;
+}
+async function subir(file,carpeta){
+ let bl;
+ try{bl=await aWebp(file,carpeta==="equipo"?900:1600)}
+ catch(e){if(["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size<=5e6)bl=file;else throw e}
+ const ext=bl.type==="image/png"?"png":bl.type==="image/jpeg"?"jpg":"webp",ruta=`${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+ const {error}=await sb.storage.from("fotos").upload(ruta,bl,{contentType:bl.type,cacheControl:"31536000"});
+ if(error)throw error;
+ return sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
+}
+/* Mensajes claros cuando falla Supabase (se quedan en pantalla hasta cerrarlos) */
+function mostrar(txt,ok){
+ $("vista").querySelectorAll(".err-grande").forEach(x=>x.remove());
+ $("vista").insertAdjacentHTML("afterbegin",`<div class="err-grande${ok?" ok":""}" role="alert">${txt}<br><button class="lbtn" type="button" onclick="this.parentNode.remove()">Cerrar</button></div>`);
+ scrollTo(0,0);
+}
+function errBD(e){
+ console.error(e);const m=String((e&&e.message)||e||"");
+ if(/permission denied/i.test(m))mostrar(`<b>Supabase no te deja leer o guardar esto: faltan permisos en la base de datos.</b> Entra a Supabase &gt; SQL Editor &gt; New query, pega todo el contenido de <code>06_permisos.sql</code> y toca Run. Luego recarga esta página.<br><small>Detalle técnico: ${esc(m)}</small>`);
+ else if(/row-level security/i.test(m))mostrar(`<b>Tu cuenta no tiene permiso de administrador.</b> Agrega tu usuario a la tabla <code>admins</code> en Supabase (Authentication &gt; Users: copia tu User UID y pégalo en Table Editor &gt; admins).<br><small>Detalle técnico: ${esc(m)}</small>`);
+ else aviso(m);
+}
+function falloFoto(err,previo){
+ console.error("Fotos:",err);
+ const m=String((err&&err.message)||err||"Error desconocido"),st=err&&(err.statusCode||err.status);
+ let txt;
+ if(/permission denied for (table|schema)/i.test(m))return errBD(err);
+ if(/bucket/i.test(m)&&/not found/i.test(m)||st==404)txt="<b>Falta crear el espacio de fotos en Supabase.</b> Entra a Supabase &gt; SQL Editor &gt; New query, pega el contenido de <code>04_fotos.sql</code> y toca Run. Luego vuelve a intentar.";
+ else if(/row-level security|policy|unauthori|not authori|permission|forbidden/i.test(m)||st==401||st==403)txt="<b>Supabase no te deja subir.</b> O faltan los permisos de <code>04_fotos.sql</code> (ejecútalo en SQL Editor), o la cuenta con la que entraste no está en la tabla <code>admins</code>.";
+ else if(/mime|type/i.test(m))txt="<b>Ese tipo de archivo no está permitido.</b> Usa una foto JPG, PNG o WebP.";
+ else if(/size|large|payload|exceed/i.test(m)||st==413)txt="<b>La foto pesa demasiado.</b> Prueba con otra más liviana.";
+ else txt=`<b>No se pudo subir la foto.</b>`;
+ mostrar(`${previo?previo+" ":""}${txt}<br><small>Detalle técnico: ${esc(m)}</small>`);
+}
+async function probarFotos(){
+ mostrar("Revisando fotos…",true);
+ try{
+  const {data:adm,error:e0}=await sb.rpc("es_admin");
+  if(e0)throw e0;
+  if(!adm){mostrar("<b>Tu cuenta no es de administrador.</b> Agrega tu usuario a la tabla <code>admins</code> en Supabase (Authentication &gt; Users: copia tu User UID y pégalo en Table Editor &gt; admins).");return}
+  const png=Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="),c=>c.charCodeAt(0));
+  const ruta=`prueba/${Date.now()}.png`;
+  const {error}=await sb.storage.from("fotos").upload(ruta,new Blob([png],{type:"image/png"}),{contentType:"image/png"});
+  if(error){falloFoto(error,"La prueba de subida falló.");return}
+  await sb.storage.from("fotos").remove([ruta]);
+  mostrar("<b>✓ Todo está bien.</b> Tu cuenta es administrador y el espacio de fotos funciona. Si una foto falla, avísame el detalle técnico que aparezca.",true);
+ }catch(err){falloFoto(err,"No se pudo revisar.")}
+}
+const quitarFoto=url=>{const m=String(url||"").match(/\/object\/public\/fotos\/(.+)$/);if(m)sb.storage.from("fotos").remove([decodeURIComponent(m[1])]);};
+async function crud(t){
+ const cols=TABLAS[t],{data,error}=await sb.from(t).select("*").order("orden");
+ if(error){$("vista").innerHTML="";errBD(error);return}
+ $("vista").innerHTML=`<div class="sc"><table><thead><tr>${cols.map(c=>`<th>${LBL[c[0]]||c[0]}</th>`).join("")}<th></th></tr></thead><tbody>${data.map(r=>`<tr data-id="${r.id}">${cols.map(c=>`<td data-label="${LBL[c[0]]||c[0]}">${campo(c,r[c[0]])}</td>`).join("")}<td class="ac"><button data-a="g" class="prim">Guardar</button><button data-a="x" class="pe">Eliminar</button></td></tr>`).join("")}</tbody></table></div>`;
+ if(!data.length)$("vista").insertAdjacentHTML("afterbegin",`<div class="vacio">${t==="galeria"?'Todavía no hay fotos. Toca "+ Agregar fotos" y elige las de tu celular.':'Todavía no hay nada aquí. Toca "+ Agregar" para crear el primero.'}</div>`);
+ $("vista").insertAdjacentHTML("afterbegin",(t==="galeria"||t==="equipo")?`<p><button id="diag" class="lbtn" type="button">¿No sube las fotos? Revisar</button></p>`:"");
+ $("vista").insertAdjacentHTML("afterbegin",t==="galeria"?`<p><label class="lbtn prim">+ Agregar fotos<input id="subirVarias" type="file" accept="image/*" multiple hidden></label></p>`:`<p><button id="nuevo" class="prim">+ Agregar</button></p>`);
+ if($("diag"))$("diag").onclick=probarFotos;
+ if(t!=="galeria")$("nuevo").onclick=async()=>{const {error}=await sb.from(t).insert(NUEVO[t]);if(error)errBD(error);else{await crud(t);aviso("Agregado. Completa los datos y toca Guardar.")}};
+ const guardar=async tr=>{
+  if(t==="servicios"&&!tr.querySelector('[data-c="nombre"]').value.trim()){aviso("Escribe un nombre");return false}
+  const o={};cols.forEach(([n,tipo])=>{const i=tr.querySelector(`[data-c="${n}"]`);o[n]=tipo==="check"?i.checked:tipo==="number"?(i.value===""?null:+i.value):i.value});
+  const {error}=await sb.from(t).update(o).eq("id",tr.dataset.id);if(error)errBD(error);else{const v=tr.querySelector('[data-c="activo"]');aviso(v&&!v.checked?"Guardado, pero está OCULTO: marca \"Visible en la página\" y guarda otra vez.":"Guardado ✓")}return !error;
+ };
+ $("vista").onclick=async e=>{
+  const a=e.target.dataset.a,tr=e.target.closest("tr");if(!a||!tr)return;
+  if(a==="x"){if(!confirm("¿Eliminar este registro?"))return;const f=tr.querySelector('[data-c="foto"],[data-c="imagen"]'),url=f&&f.value;const {error}=await sb.from(t).delete().eq("id",tr.dataset.id);if(error)errBD(error);else{quitarFoto(url);crud(t)}return}
+  guardar(tr);
+ };
+ $("vista").onchange=async e=>{
+  const f=e.target;
+  try{
+   if(f.id==="subirVarias"){
+    const fs=[...f.files];if(!fs.length)return;let mx=Math.max(0,...data.map(r=>r.orden||0)),n=0;
+    for(const file of fs){aviso(`Subiendo foto ${n+1} de ${fs.length}…`);const url=await subir(file,"galeria");const {error}=await sb.from("galeria").insert({imagen:url,orden:++mx});if(error)throw error;n++}
+    await crud("galeria");aviso(n===1?"Foto agregada ✓":`${n} fotos agregadas ✓`);return;
+   }
+   if(f.hasAttribute("data-up")){
+    const file=f.files[0],tr=f.closest("tr");if(!file)return;aviso("Subiendo foto…");
+    const campoImg=tr.querySelector('[data-c="foto"],[data-c="imagen"]'),vieja=campoImg.value;
+    campoImg.value=await subir(file,t);
+    if(await guardar(tr)){quitarFoto(vieja);await crud(t);aviso("Foto guardada ✓")}
+   }
+  }catch(err){falloFoto(err)}finally{f.value=""}
+ };
+}
+function vCitas(){
+ let dia=hoy;
+ const f2=d=>d.split("-").reverse().join("/"),mover=n=>{const x=new Date(dia+"T12:00:00");x.setDate(x.getDate()+n);dia=x.toLocaleDateString("en-CA");cargar()};
+ $("vista").innerHTML=`<div class="dia"><button id="dAnt" aria-label="Día anterior">‹ Ayer</button><strong id="dTxt"></strong><button id="dSig" aria-label="Día siguiente">Mañana ›</button></div><div class="dia"><button id="dHoy">Hoy</button><input type="date" id="fc" aria-label="Elegir fecha"></div><p class="cuenta" id="cnt"></p><div id="lc" class="sc"></div>`;
+ const cargar=async()=>{
+  $("fc").value=dia;$("dTxt").textContent=new Date(dia+"T12:00:00").toLocaleDateString("es-PE",{weekday:"long",day:"numeric",month:"long"})+(dia===hoy?" (hoy)":"");
+  const {data,error}=await sb.from("citas").select("*").eq("fecha",dia).order("hora");
+  if(error){$("lc").innerHTML="";errBD(error);return}
+  const pend=data.filter(r=>r.estado==="pendiente").length,act=data.filter(r=>r.estado!=="cancelada").length;
+  $("cnt").textContent=data.length?`${act} cita${act===1?"":"s"} activa${act===1?"":"s"}${pend?` · ${pend} por confirmar`:""}`:"";
+  $("lc").innerHTML=!data.length?'<div class="vacio">No hay citas este día.</div>':`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Estado</th><th></th></tr></thead><tbody>${data.map(r=>{
+   const m=`Hola ${r.nombre}, te recordamos tu cita en ${N.nombre} el ${f2(r.fecha)} a las ${r.hora} (${r.servicio}). Si necesitas cambiarla, responde este mensaje.`;
+   return `<tr data-id="${r.id}"><td data-label="Hora"><b>${esc(r.hora)}</b></td><td data-label="Cliente"><div>${esc(r.nombre)}<br><small><a href="tel:${esc(r.telefono)}">${esc(r.telefono)}</a>${r.mensaje?" · "+esc(r.mensaje):""}</small></div></td><td data-label="Servicio">${esc(r.servicio)}</td><td data-label="Estado"><span class="badge b-${esc(r.estado)}">${esc(r.estado)}</span></td><td class="ac">${r.estado!=="confirmada"?'<button data-e="confirmada" class="ok">Confirmar</button>':""}${r.estado!=="cancelada"?'<button data-e="cancelada" class="pe">Cancelar</button>':""}<a href="https://wa.me/${tel(r.telefono)}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Recordar</a></td></tr>`}).join("")}</tbody></table>`;
+ };
+ $("fc").onchange=()=>{if($("fc").value){dia=$("fc").value;cargar()}};$("dAnt").onclick=()=>mover(-1);$("dSig").onclick=()=>mover(1);$("dHoy").onclick=()=>{dia=hoy;cargar()};
+ $("lc").onclick=async e=>{const s=e.target.dataset.e,tr=e.target.closest("tr");if(!s||!tr)return;if(s==="cancelada"&&!confirm("¿Cancelar esta cita?"))return;const {error}=await sb.from("citas").update({estado:s}).eq("id",tr.dataset.id);error?errBD(error):cargar()};
+ cargar();
+}
+function vFid(){
+ $("vista").innerHTML=`<form id="bf"><label>Celular del cliente <input id="bt" inputmode="tel" placeholder="Ej. 927 737 081" required></label><button class="prim">Buscar</button></form><div id="cl"></div>`;
+ $("bf").onsubmit=e=>{e.preventDefault();buscar($("bt").value.replace(/\D/g,"").slice(-9))};
+}
+async function buscar(t){
+ const {data,error}=await sb.from("clientes").select("*").eq("telefono",t).maybeSingle(),M=C.sellosMeta||4;
+ if(error){errBD(error);return}
+ if(!data){$("cl").innerHTML=`<p>No existe. Registrar cliente nuevo:</p><form id="nf"><label>Nombre <input id="nn" required></label><label>Cumpleaños <input id="nc" type="date"></label><button>Registrar</button></form>`;
+  $("nf").onsubmit=async e=>{e.preventDefault();const {error}=await sb.from("clientes").insert({nombre:$("nn").value,telefono:t,cumpleanos:$("nc").value||null});error?errBD(error):buscar(t)};return}
+ const pf=data.user_id?null:(await sb.from("perfiles").select("user_id,nombre").eq("telefono",t).maybeSingle()).data;
+ const pts=Array.from({length:M},(_,i)=>`<span class="sello${i<data.sellos?" on":""}"></span>`).join("");
+ $("cl").innerHTML=`<h2>${esc(data.nombre)}</h2><p>Celular: ${esc(data.telefono)}${data.cumpleanos?" · Cumpleaños: "+data.cumpleanos.split("-").reverse().join("/"):""}</p><div class="sellos">${pts}</div><p>${data.sellos} de ${M} sellos${data.sellos>=M?" · Cartilla completa: entrega el premio y reinicia.":""}</p><button id="mas" class="prim" ${data.sellos>=M?"disabled":""}>+ Sumar un sello</button> <button id="cero" class="pe">Reiniciar cartilla</button>${pf?` <button id="vinc">Vincular con la cuenta de ${esc(pf.nombre)}</button>`:data.user_id?" <small>Cuenta vinculada</small>":""}`;
+ const set=async n=>{const {error}=await sb.from("clientes").update({sellos:n}).eq("id",data.id);error?errBD(error):buscar(t)};
+ $("mas").onclick=()=>set(data.sellos+1);$("cero").onclick=()=>confirm("¿Reiniciar la cartilla?")&&set(0);
+ if(pf)$("vinc").onclick=async()=>{const {error}=await sb.from("clientes").update({user_id:pf.user_id}).eq("id",data.id);error?errBD(error):buscar(t)};
+}
+</script></body></html>
