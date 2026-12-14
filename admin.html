@@ -196,7 +196,7 @@ async function crud(t){
     campoImg.value=await subir(file,t);
     if(await guardar(tr)){quitarFoto(vieja);await crud(t);aviso("Foto guardada ✓")}
    }
-  }catch(err){falloFoto(err)}finally{f.value=""}
+  }catch(err){falloFoto(err)}finally{if(f.type==="file")f.value=""}
  };
 }
 function vCitas(){
