@@ -1,5 +1,8 @@
 -- =====================================================================
 --  NAVAJA BRAVA & AYSEL NAILS  -  Base de datos completa en UN solo archivo
+--  Inicializador completo para un proyecto nuevo. Ejecutar solo una vez.
+--  NO lo vuelvas a ejecutar para reparar permisos o fotos: la Parte 1 borra datos.
+--  Para reparar una base ya creada, usa supabase/02_fix_admin_writes.sql.
 --  Supabase > SQL Editor > New query > pega TODO este archivo > Run
 --
 --  OJO: la PARTE 1 borra y vuelve a crear las tablas del sitio.
