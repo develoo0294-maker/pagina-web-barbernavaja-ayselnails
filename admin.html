@@ -69,11 +69,11 @@ const TABLAS={
  equipo:[["nombre"],["especialidad"],["foto","img"],["orden","number"],["activo","check"]],
  galeria:[["imagen","img"],["alt"],["orden","number"],["activo","check"]],
  testimonios:[["autor"],["texto"],["orden","number"],["activo","check"]]};
-const NUEVO={servicios:{categoria:"barberia",nombre:"Nuevo servicio",precio:null,activo:false},equipo:{nombre:"Nuevo integrante",activo:false},testimonios:{autor:"Cliente",texto:"Escribe la opinión",activo:false}};
+const NUEVO={servicios:{categoria:"barberia",nombre:"Nuevo servicio",precio:null},equipo:{nombre:"Nuevo integrante"},testimonios:{autor:"Cliente",texto:"Escribe la opinión"}};
 const ETIQ={citas:"Citas",servicios:"Servicios",fidelidad:"Fidelidad",equipo:"Equipo",galeria:"Fotos",testimonios:"Reseñas"};
 const TIT={citas:"Citas del día",servicios:"Servicios y precios",fidelidad:"Cartilla de sellos",equipo:"Equipo",galeria:"Fotos de trabajos",testimonios:"Reseñas de clientes"};
 const AYUDA={citas:"Confirma o cancela cada cita. \"Recordar\" abre WhatsApp con el mensaje listo.",servicios:"Cambia nombre y precio, y toca Guardar en esa tarjeta. Con el precio vacío la página muestra \"Consultar\". Quita la marca de \"Visible\" para ocultar un servicio.",fidelidad:"Busca al cliente por su celular para ver o sumar sellos.",equipo:"Las personas que salen en la página. Toca \"Subir foto\" y elige una de tu galería. Sin nadie visible, esa sección no se muestra.",galeria:"Toca \"+ Agregar fotos\", elige una o varias de tu celular y listo: se suben solas. Sin fotos, esa sección no se muestra.",testimonios:"Opiniones que rotan en la página."};
-const LBL={categoria:"Local",nombre:"Nombre",descripcion:"Descripción",precio:"Precio (S/)",orden:"Posición",activo:"Visible",especialidad:"Especialidad",foto:"Foto",imagen:"Foto",alt:"Descripción corta (opcional)",autor:"Cliente",texto:"Opinión"};
+const LBL={categoria:"Local",nombre:"Nombre",descripcion:"Descripción",precio:"Precio (S/)",orden:"Posición",activo:"Visible en la página",especialidad:"Especialidad",foto:"Foto",imagen:"Foto",alt:"Descripción corta (opcional)",autor:"Cliente",texto:"Opinión"};
 const CAT={barberia:"Barbería",nails:"Uñas"};
 const IC={citas:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',servicios:'<path d="M6 7a3 3 0 1 0 0 .01M6 17a3 3 0 1 0 0 .01M8.5 8.5L20 19M8.5 15.5L20 5"/>',fidelidad:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.500l6.1-.9z"/>',equipo:'<path d="M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2-2.800M16 5.200a3 3 0 0 1 0 5.600"/>',galeria:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.500h.01"/>',testimonios:'<path d="M4 5h16v11H9l-5 4z"/>'};
 const V={citas:vCitas,servicios:()=>crud("servicios"),equipo:()=>crud("equipo"),galeria:()=>crud("galeria"),testimonios:()=>crud("testimonios"),fidelidad:vFid};
@@ -164,11 +164,11 @@ async function crud(t){
  $("vista").insertAdjacentHTML("afterbegin",(t==="galeria"||t==="equipo")?`<p><button id="diag" class="lbtn" type="button">¿No sube las fotos? Revisar</button></p>`:"");
  $("vista").insertAdjacentHTML("afterbegin",t==="galeria"?`<p><label class="lbtn prim">+ Agregar fotos<input id="subirVarias" type="file" accept="image/*" multiple hidden></label></p>`:`<p><button id="nuevo" class="prim">+ Agregar</button></p>`);
  if($("diag"))$("diag").onclick=probarFotos;
- if(t!=="galeria")$("nuevo").onclick=async()=>{const {error}=await sb.from(t).insert(NUEVO[t]);if(error)errBD(error);else{await crud(t);aviso("Agregado. Complétalo, marca Visible y toca Guardar.")}};
+ if(t!=="galeria")$("nuevo").onclick=async()=>{const {error}=await sb.from(t).insert(NUEVO[t]);if(error)errBD(error);else{await crud(t);aviso("Agregado. Completa los datos y toca Guardar.")}};
  const guardar=async tr=>{
   if(t==="servicios"&&!tr.querySelector('[data-c="nombre"]').value.trim()){aviso("Escribe un nombre");return false}
   const o={};cols.forEach(([n,tipo])=>{const i=tr.querySelector(`[data-c="${n}"]`);o[n]=tipo==="check"?i.checked:tipo==="number"?(i.value===""?null:+i.value):i.value});
-  const {error}=await sb.from(t).update(o).eq("id",tr.dataset.id);if(error)errBD(error);else aviso("Guardado ✓");return !error;
+  const {error}=await sb.from(t).update(o).eq("id",tr.dataset.id);if(error)errBD(error);else{const v=tr.querySelector('[data-c="activo"]');aviso(v&&!v.checked?"Guardado, pero está OCULTO: marca \"Visible en la página\" y guarda otra vez.":"Guardado ✓")}return !error;
  };
  $("vista").onclick=async e=>{
   const a=e.target.dataset.a,tr=e.target.closest("tr");if(!a||!tr)return;

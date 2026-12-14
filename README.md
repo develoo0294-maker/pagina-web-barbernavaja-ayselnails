@@ -2,13 +2,15 @@
 
 Sitio web estático para reservas, catálogo de servicios y administración. Se publica desde la raíz del repositorio en Cloudflare Workers/Pages.
 
-## Configuración de Supabase
+## Configuración de Supabase (paso a paso)
 
-1. En SQL Editor, ejecuta en orden `supabase/schema.sql`, `supabase/02_cuentas_y_avisos.sql` y `supabase/04_fotos.sql` (crea el espacio de fotos). Si quieres los servicios reales del banner, ejecuta también `supabase/03_servicios_reales.sql`.
-2. `config.js` contiene la URL y la clave pública (`publishable`) del proyecto. Esa clave puede estar en el navegador; nunca pongas una clave `service_role` o `secret` en ese archivo.
-3. En Supabase Authentication, crea el usuario administrador. Añade su UUID a `public.admins` desde SQL Editor para habilitar el panel `/admin.html`.
-4. Las cuentas de clientes usan un correo sintético derivado del celular. Desactiva la confirmación por correo en Authentication o los clientes no podrán completar el registro con ese correo ficticio.
-5. Configura los dominios publicados en Authentication → URL Configuration.
+1. En Supabase > Authentication > Users, crea tu usuario administrador (Add user, con la casilla de confirmar el correo marcada). Anota el correo.
+2. Abre `supabase/00_todo_en_uno.sql`, busca `PON_AQUI_TU_CORREO@ejemplo.com` (Parte 8) y cámbialo por ese correo.
+3. Supabase > SQL Editor > New query: pega TODO el archivo y toca Run. La primera vez en un proyecto vacío no borra nada; si ya había tablas, las rehace (lee el aviso al inicio del archivo).
+4. El último resultado debe mostrar `administradores 1`, `servicios 21` y los tres `true`. Si `administradores` sale 0, el correo no coincide: corrige la Parte 8 y ejecútala sola.
+5. Authentication > Sign In / Providers: desactiva "Confirm email" (las cuentas de clientes usan un correo ficticio derivado del celular).
+6. Authentication > URL Configuration: pon la dirección publicada de la página en Site URL.
+7. `config.js` ya tiene la URL y la clave pública (`publishable`) de tu proyecto. Nunca pongas una clave `service_role` o `secret` ahí.
 
 ## Avisos por WhatsApp con n8n (opcional)
 
@@ -21,11 +23,7 @@ El flujo revisa cada 10 minutos las citas confirmadas y envía una confirmación
 - `index.html`: sitio público, formulario de citas y cuenta de cliente.
 - `admin.html`: panel para administrar citas, servicios, equipo, galería, testimonios y fidelidad.
 - `config.js`: datos del negocio y configuración pública de Supabase.
-- `supabase/schema.sql`: tablas, políticas RLS, permisos y función de disponibilidad.
-- `supabase/02_cuentas_y_avisos.sql`: migración de cuentas de clientes y avisos.
-- `supabase/06_permisos.sql`: repara el error "permission denied for table" (se puede ejecutar varias veces).
-- `supabase/05_limpiar_pruebas.sql`: borra la foto rota y el integrante "Nombre" de prueba.
-- `supabase/04_fotos.sql`: bucket `fotos` y permisos para que solo el admin suba o borre.
+- `supabase/00_todo_en_uno.sql`: toda la base de datos (tablas, seguridad, permisos, espacio de fotos y datos iniciales). Se puede volver a ejecutar para rehacerla.
 - `assets/`: logos y favicon.
 
 Las claves privadas no deben subirse a GitHub. Las fotos de la galería y del equipo se suben desde `admin.html` (botones "Agregar fotos" y "Subir foto"): se reducen, se pasan a webp y se guardan en el bucket público `fotos` de Supabase. Los logos y el favicon siguen en `assets/`.
