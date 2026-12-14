@@ -164,7 +164,7 @@ async function probarFotos(){
 }
 const quitarFoto=url=>{const m=String(url||"").match(/\/object\/public\/fotos\/(.+)$/);if(m)sb.storage.from("fotos").remove([decodeURIComponent(m[1])]);};
 async function crud(t){
- const cols=TABLAS[t],{data,error}=await sb.from(t).select("*").order("orden");
+ const cols=TABLAS[t],{data,error}=await sb.from(t).select("*").order("orden").order("id");
  if(error){$("vista").innerHTML="";errBD(error);return}
  $("vista").innerHTML=`<div class="sc"><table><thead><tr>${cols.map(c=>`<th>${LBL[c[0]]||c[0]}</th>`).join("")}<th></th></tr></thead><tbody>${data.map(r=>`<tr data-id="${r.id}">${cols.map(c=>`<td data-label="${LBL[c[0]]||c[0]}">${campo(c,r[c[0]])}</td>`).join("")}<td class="ac"><button data-a="g" class="prim">Guardar</button><button data-a="x" class="pe">Eliminar</button></td></tr>`).join("")}</tbody></table></div>`;
  if(!data.length)$("vista").insertAdjacentHTML("afterbegin",`<div class="vacio">${t==="galeria"?'Todavía no hay fotos. Toca "+ Agregar fotos" y elige las de tu celular.':'Todavía no hay nada aquí. Toca "+ Agregar" para crear el primero.'}</div>`);
@@ -196,7 +196,7 @@ async function crud(t){
     campoImg.value=await subir(file,t);
     if(await guardar(tr)){quitarFoto(vieja);await crud(t);aviso("Foto guardada ✓")}
    }
-  }catch(err){falloFoto(err)}finally{f.value=""}
+  }catch(err){falloFoto(err)}finally{if(f.type==="file")f.value=""}
  };
 }
 function vCitas(){

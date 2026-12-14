@@ -548,7 +548,7 @@ const TESTIMONIOS = [
 const sb=(window.supabase&&!APP_CONFIG.supabaseUrl.includes("TU-PROYECTO"))?window.supabase.createClient(APP_CONFIG.supabaseUrl,APP_CONFIG.supabaseAnonKey):null;
 let GALERIA=[];const REAL={equipo:false,galeria:false};
 if(sb){try{
-  const q=t=>sb.from(t).select("*").eq("activo",true).order("orden",{ascending:true});
+  const q=t=>sb.from(t).select("*").eq("activo",true).order("orden",{ascending:true}).order("id",{ascending:true});
   const [s,e,t,g]=await Promise.all(["servicios","equipo","testimonios","galeria"].map(q));
   const fallos=[["servicios",s],["equipo",e],["reseñas",t],["galería",g]].filter(([,r])=>r.error);
   if(fallos.length){console.warn("Falló la sincronización con Supabase:",fallos);const avisoSync=document.getElementById("syncAviso");avisoSync.hidden=false;avisoSync.textContent="No se pudieron actualizar "+fallos.map(([n])=>n).join(", ")+". Se muestran datos disponibles de respaldo."}
@@ -564,6 +564,7 @@ if(sb){try{
 
 /* ===== Utilidades ===== */
 const $ = id => document.getElementById(id);
+const esc2=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const wa = (txt="") => `https://wa.me/${NEGOCIO.whatsapp}${txt?`?text=${encodeURIComponent(txt)}`:""}`;
 
 /* Imagen de marcador (SVG): reemplaza por tus fotos con <img src="foto.jpg"> */
@@ -594,9 +595,9 @@ sel.innerHTML='<option value="">Selecciona un servicio</option>';
   const sv=$(k==="barber"?"svcBarber":"svcNails"), pr=$(k==="barber"?"prBarber":"prNails");
   const g=document.createElement("optgroup"); g.label=n;
   SERVICIOS[k].forEach(([nom,desc,p])=>{
-    sv.insertAdjacentHTML("beforeend",`<div class="svc"><b>${nom}</b><small>${desc}</small></div>`);
-    pr.insertAdjacentHTML("beforeend",`<tr><td>${nom}</td><td>${p==null||p===""||+p===0?'<span class="pr consulta">Consultar</span>':`<span class="pr">${NEGOCIO.moneda} ${p}</span>`}</td></tr>`);
-    g.insertAdjacentHTML("beforeend",`<option>${nom}</option>`);
+    sv.insertAdjacentHTML("beforeend",`<div class="svc"><b>${esc2(nom)}</b><small>${esc2(desc)}</small></div>`);
+    pr.insertAdjacentHTML("beforeend",`<tr><td>${esc2(nom)}</td><td>${p==null||p===""||+p===0?'<span class="pr consulta">Consultar</span>':`<span class="pr">${NEGOCIO.moneda} ${p}</span>`}</td></tr>`);
+    g.insertAdjacentHTML("beforeend",`<option>${esc2(nom)}</option>`);
   });
   sel.appendChild(g);
 });
@@ -615,7 +616,7 @@ const textos=["Fade","Barba","Acrílico","Nail art","Corte clásico","Gel"];
 const fotos=textos.map((t,i)=>({src:placeholder(900,900,t,...paletas[i]),alt:`Trabajo de ejemplo: ${t}`}));
 if(GALERIA.length){fotos.length=0;GALERIA.forEach(r=>fotos.push({src:r.imagen,alt:r.alt||"Trabajo realizado"}));}
 fotos.forEach((f,i)=>{
-  $("galGrid").insertAdjacentHTML("beforeend",`<button data-i="${i}" aria-label="Ampliar: ${f.alt}" class="rev"><img src="${f.src}" alt="${f.alt}" loading="lazy"></button>`);
+  $("galGrid").insertAdjacentHTML("beforeend",`<button data-i="${i}" aria-label="Ampliar: ${esc2(f.alt)}" class="rev"><img src="${esc2(f.src)}" alt="${esc2(f.alt)}" loading="lazy"></button>`);
 });
 /* Una foto que no carga (ruta mala o borrada) se quita sola; si no queda ninguna, se oculta la sección */
 $("galGrid").querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{const b=img.closest("button");fotos[+b.dataset.i].bad=true;b.remove();if(fotos.every(f=>f.bad))ocultar("galeria");}));
@@ -631,7 +632,6 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape")cerrar(); if(e.key==="ArrowLeft")paso(-1); if(e.key==="ArrowRight")paso(1);
 });
 
-const esc2=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== Equipo ===== */
 EQUIPO.forEach(([n,e,f])=>{
   const ini=n.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
@@ -643,7 +643,7 @@ $("teamGrid").querySelectorAll("img").forEach(img=>img.addEventListener("error",
 /* ===== Carrusel de testimonios ===== */
 let t=0,timer;
 TESTIMONIOS.forEach(([q,a],i)=>{
-  $("slides").insertAdjacentHTML("beforeend",`<figure class="slide"><blockquote>“${q}”</blockquote><cite>${a}</cite></figure>`);
+  $("slides").insertAdjacentHTML("beforeend",`<figure class="slide"><blockquote>“${esc2(q)}”</blockquote><cite>${esc2(a)}</cite></figure>`);
   $("dots").insertAdjacentHTML("beforeend",`<button class="dot" aria-label="Testimonio ${i+1}" data-i="${i}"></button>`);
 });
 function mostrar(i){
@@ -672,7 +672,7 @@ $("form").addEventListener("submit",async e=>{
     tel:!/^[+\d][\d\s-]{6,16}$/.test(v.tel)?"Escribe un teléfono válido, solo números.":"",
     servicio:!v.servicio?"Elige un servicio.":"",
     fecha:!v.fecha?"Elige una fecha.":(v.fecha<hoy?"La fecha no puede ser anterior a hoy.":""),
-    hora:!v.hora?"Elige una hora.":""
+    hora:!v.hora?"Elige una hora.":((v.fecha===hoy&&(()=>{const [h,m]=v.hora.split(":").map(Number),n=new Date();return h*60+m<=n.getHours()*60+n.getMinutes()})())?"Esa hora ya pasó. Elige otra.":"")
   };
   let ok=true;
   Object.keys(errores).forEach(k=>{
@@ -686,8 +686,11 @@ $("form").addEventListener("submit",async e=>{
   const texto=`Hola, quiero reservar una cita en ${NEGOCIO.nombre}.\n\nNombre: ${v.nombre}\nTeléfono: ${v.tel}\nServicio: ${v.servicio}\nFecha: ${d}/${m}/${y}\nHora: ${v.hora}`+(v.msg?`\nMensaje: ${v.msg}`:"");
   if(!sb){window.open(wa(texto),"_blank","noopener");return;}
   if(!user){reintento=true;abrirCuenta("Ingresa o crea tu cuenta para confirmar tu cita.");return;}
-  const rs=$("resMsg"),{error}=await sb.from("citas").insert({nombre:v.nombre,telefono:t9(v.tel),servicio:v.servicio,fecha:v.fecha,hora:v.hora,mensaje:v.msg||null});
-  if(error){rs.textContent="No pudimos guardar tu cita. Inténtalo de nuevo o escríbenos por WhatsApp.";rs.style.color="#b3261e";return;}
+  const rs=$("resMsg"),bt=$("form").querySelector('button[type="submit"]');
+  if(bt.disabled)return;bt.disabled=true;rs.textContent="Guardando…";rs.style.color="";
+  const {error}=await sb.from("citas").insert({nombre:v.nombre,telefono:t9(v.tel),servicio:v.servicio,fecha:v.fecha,hora:v.hora,mensaje:v.msg||null});
+  bt.disabled=false;
+  if(error){rs.textContent=/horario lleno/i.test(error.message||"")?"Ese horario se acaba de llenar. Elige otra hora.":"No pudimos guardar tu cita. Inténtalo de nuevo o escríbenos por WhatsApp.";rs.style.color="#b3261e";if(/horario lleno/i.test(error.message||""))$("fecha").dispatchEvent(new Event("change"));return;}
   rs.innerHTML=`Cita registrada para el ${d}/${m}/${y} a las ${v.hora}. Te avisaremos por WhatsApp cuando la confirmemos. <a href="${wa(texto)}" target="_blank" rel="noopener">Avisar también por WhatsApp</a>`;rs.style.color="#2e7d32";
 });
 
@@ -767,13 +770,18 @@ if(sb){
   },0));
 }
 
-/* ===== Horarios llenos del día (Supabase) ===== */
+/* ===== Horarios del día: llenos (Supabase) y ya pasados (si es hoy) ===== */
 $("fecha").addEventListener("change",async()=>{
-  const ops=[...hs.options].filter(o=>o.index>0);
+  const ops=[...hs.options].filter(o=>o.index>0),f=$("fecha").value;
   ops.forEach(o=>{o.dataset.h=o.dataset.h||o.value;o.disabled=false;o.text=o.dataset.h;});
-  if(!sb||!$("fecha").value)return;
-  const {data}=await sb.rpc("horas_ocupadas",{f:$("fecha").value,cupo:APP_CONFIG.cupoPorHora||1});
-  (data||[]).forEach(h=>{const o=ops.find(x=>x.dataset.h===h);if(o){o.disabled=true;o.text=h+" (ocupada)";}});
+  if(f===hoy){const n=new Date(),ahora=n.getHours()*60+n.getMinutes();
+    ops.forEach(o=>{const [h,m]=o.dataset.h.split(":").map(Number);if(h*60+m<=ahora){o.disabled=true;o.text=o.dataset.h+" (pasada)";}});}
+  if(sb&&f){
+    const {data}=await sb.rpc("horas_ocupadas",{f,cupo:APP_CONFIG.cupoPorHora||1});
+    if($("fecha").value!==f)return; /* el usuario ya cambió de fecha */
+    (data||[]).forEach(h=>{const o=ops.find(x=>x.dataset.h===h);if(o){o.disabled=true;o.text=h+" (ocupada)";}});
+  }
+  if(hs.selectedOptions[0]&&hs.selectedOptions[0].disabled)hs.value="";
 });
 
 /* ===== Agenda en línea (futuro): si agendaUrl tiene enlace, los botones "Reservar" van allí ===== */
